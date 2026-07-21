@@ -92,9 +92,32 @@ export default function Nav({ theme, onThemeChange, onOpenSearch }: Props) {
   const { barRef, scales, onMove, onLeave } = useMagnify(magItems.length);
   const navRef = useSpecular<HTMLElement>();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const themeMenuRef = useRef<HTMLDivElement>(null);
 
   // 路由变化时收起移动菜单
   useEffect(() => setMobileOpen(false), [pathname]);
+
+  // 主题下拉：点击外部 / Esc 关闭
+  useEffect(() => {
+    if (!themeMenuOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target as Node)) {
+        setThemeMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setThemeMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [themeMenuOpen]);
+
+  const activeTheme = themeOptions.find((o) => o.id === theme) ?? themeOptions[0];
 
   return (
     <motion.header
@@ -108,7 +131,8 @@ export default function Nav({ theme, onThemeChange, onOpenSearch }: Props) {
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#6ec1ff] via-[#2997ff] to-[#7d7aff] text-[13px] font-bold text-white shadow-[0_0_18px_rgba(41,151,255,0.5)]">
             L
           </span>
-          <span className="text-[15px] font-semibold tracking-tight t-90">
+          {/* 品牌文字：极窄屏隐藏，给导航条留出空间 */}
+          <span className="hidden text-[15px] font-semibold tracking-tight t-90 min-[380px]:inline">
             LetsLearning
           </span>
         </a>
@@ -184,8 +208,62 @@ export default function Nav({ theme, onThemeChange, onOpenSearch }: Props) {
           </svg>
         </button>
 
-        {/* 三主题切换 */}
-        <div className="glass-chip ml-2 flex items-center rounded-full p-1" role="group" aria-label="主题切换">
+        {/* 主题切换：桌面三按钮分段控件，窄屏合并为一个下拉按钮 */}
+        {/* —— 窄屏：单按钮 + 下拉（< sm 显示，大幅缩短导航条）—— */}
+        <div ref={themeMenuRef} className="relative ml-2 sm:hidden">
+          <button
+            onClick={() => setThemeMenuOpen((v) => !v)}
+            aria-label={`主题：${activeTheme.label}，点击切换`}
+            aria-expanded={themeMenuOpen}
+            aria-haspopup="listbox"
+            className="glass-chip flex h-10 w-10 items-center justify-center rounded-full transition-transform duration-500 hover:scale-[1.06] active:scale-[0.94]"
+            style={{ transitionTimingFunction: "cubic-bezier(0.16,1,0.3,1)" }}
+          >
+            <span className="t-85 flex">{activeTheme.icon}</span>
+          </button>
+          <AnimatePresence>
+            {themeMenuOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: -8, scale: 0.94 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                role="listbox"
+                aria-label="选择主题"
+                className="glass-deep absolute right-0 top-[calc(100%+10px)] z-[80] w-[168px] rounded-[20px] p-1.5"
+              >
+                {themeOptions.map((opt) => {
+                  const active = theme === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      role="option"
+                      aria-selected={active}
+                      onClick={() => {
+                        onThemeChange(opt.id);
+                        setThemeMenuOpen(false);
+                      }}
+                      className={`flex w-full items-center gap-3 rounded-[14px] px-3.5 py-2.5 text-left text-[14px] font-medium transition-colors duration-300 hover-surface-1 ${
+                        active ? "t-100" : "t-70"
+                      }`}
+                    >
+                      <span className={`flex ${active ? "text-[#2997ff]" : ""}`}>{opt.icon}</span>
+                      <span className="flex-1">{opt.label}</span>
+                      {active && (
+                        <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-[#2997ff]" strokeWidth="2.4" aria-hidden>
+                          <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      )}
+                    </button>
+                  );
+                })}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* —— 桌面：三按钮分段控件（≥ sm 显示）—— */}
+        <div className="glass-chip ml-2 hidden items-center rounded-full p-1 sm:flex" role="group" aria-label="主题切换">
           {themeOptions.map((opt) => {
             const active = theme === opt.id;
             return (
@@ -215,7 +293,7 @@ export default function Nav({ theme, onThemeChange, onOpenSearch }: Props) {
           href="https://space.bilibili.com/25488437"
           target="_blank"
           rel="noreferrer"
-          className="btn-contrast ml-2 hidden h-10 items-center gap-2 rounded-full px-4 text-[13px] font-semibold transition-transform duration-500 hover:scale-[1.04] active:scale-[0.97] sm:flex"
+          className="btn-contrast ml-2 hidden h-10 items-center gap-2 rounded-full px-4 text-[13px] font-semibold transition-transform duration-500 hover:scale-[1.04] active:scale-[0.97] lg:flex"
           style={{ transitionTimingFunction: "cubic-bezier(0.16,1,0.3,1)" }}
         >
           <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden>
