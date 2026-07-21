@@ -727,6 +727,12 @@ html.neu .md-body blockquote {
   border-radius: 26px;
   overflow: hidden;
 }
+/* 移动端/平板：解除裁剪，否则 sticky 目录栏失效且与面包屑重叠（此时无桌面侧边栏，裁剪非必需） */
+@media (max-width: 1023.98px) {
+  .docs-shell {
+    overflow: visible;
+  }
+}
 
 /* 侧栏：浮于底层之上的玻璃导航层（Tahoe 式"升起"材质） */
 .docs-sidebar {
