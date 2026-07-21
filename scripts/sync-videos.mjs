@@ -1,0 +1,240 @@
+/**
+ * B 站视频同步脚本
+ * 用法：npm run sync-videos
+ *
+ * 做的事：
+ *  1. 从 B 站 API 拉取 UP 主空间的最新视频列表（WBI 签名）
+ *  2. 已存在的视频：只更新 views / likes / duration 等统计数据，人工精修的
+ *     title / subtitle / episode / series 保持不变
+ *  3. 新视频：追加到列表并标记 hidden: true（不会显示在网站上），
+ *     待你在 videos.json 中补全系列与标题、去掉 hidden 后才会上线
+ *  4. 自动下载新视频封面到 public/covers/
+ *  5. 同步粉丝数
+ */
+
+import { createHash } from "node:crypto";
+import { readFile, writeFile, access, mkdir } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+const VIDEOS_JSON = path.join(ROOT, "public/content/videos.json");
+const COVERS_DIR = path.join(ROOT, "public/covers");
+
+const MID = 25488437; // UP 主空间 ID
+const UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+
+/* ---------- WBI 签名 ---------- */
+const MIXIN_KEY_ENC_TAB = [
+  46, 47, 18, 2, 53, 8, 23, 32, 15, 50, 10, 31, 58, 3, 45, 35, 27, 43, 5, 49,
+  33, 9, 42, 19, 29, 28, 14, 39, 12, 38, 41, 13, 37, 48, 7, 16, 24, 55, 40,
+  61, 26, 17, 0, 1, 60, 51, 30, 4, 22, 25, 54, 21, 56, 59, 6, 63, 57, 62, 11,
+  36, 20, 34, 44, 52,
+];
+
+async function getWbiKeys() {
+  const json = await fetchJSON(
+    "https://api.bilibili.com/x/web-interface/nav",
+    "https://www.bilibili.com"
+  );
+  const { img_url, sub_url } = json.data.wbi_img;
+  const pick = (u) => u.split("/").pop().split(".")[0];
+  const orig = pick(img_url) + pick(sub_url);
+  return MIXIN_KEY_ENC_TAB.map((i) => orig[i]).join("").slice(0, 32);
+}
+
+function signParams(params, mixinKey) {
+  const wts = Math.floor(Date.now() / 1000);
+  const all = { ...params, wts };
+  const query = Object.keys(all)
+    .sort()
+    .map((k) => `${k}=${encodeURIComponent(String(all[k]).replace(/[!'()*]/g, ""))}`)
+    .join("&");
+  const wRid = createHash("md5").update(query + mixinKey).digest("hex");
+  return `${query}&w_rid=${wRid}`;
+}
+
+/* ---------- B 站 API ---------- */
+/** 统一请求封装：处理风控/非 JSON 响应，给出可读错误 */
+async function fetchJSON(url, referer) {
+  const res = await fetch(url, {
+    headers: { "User-Agent": UA, Referer: referer },
+  });
+  const text = await res.text();
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new Error(
+      `B 站返回了非 JSON 内容（HTTP ${res.status}），大概率是接口风控。\n` +
+        `  建议：稍后再试，或换一个网络环境（家庭宽带通常没问题，机房/代理 IP 容易被拦）。`
+    );
+  }
+  return json;
+}
+
+async function fetchSpaceVideos(mixinKey) {
+  const all = [];
+  let page = 1;
+  for (;;) {
+    const qs = signParams({ mid: MID, ps: 30, pn: page, order: "pubdate" }, mixinKey);
+    const json = await fetchJSON(
+      `https://api.bilibili.com/x/space/wbi/arc/search?${qs}`,
+      `https://space.bilibili.com/${MID}`
+    );
+    if (json.code !== 0) throw new Error(`B 站接口返回错误：${json.code} ${json.message}`);
+    const vlist = json.data.list.vlist;
+    all.push(...vlist);
+    const total = json.data.page.count;
+    if (all.length >= total || vlist.length === 0) break;
+    page += 1;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return all;
+}
+
+async function fetchVideoDetail(bvid) {
+  const json = await fetchJSON(
+    `https://api.bilibili.com/x/web-interface/view?bvid=${bvid}`,
+    "https://www.bilibili.com"
+  );
+  if (json.code !== 0) throw new Error(`获取 ${bvid} 详情失败：${json.code}`);
+  return json.data;
+}
+
+async function fetchFans() {
+  try {
+    const json = await fetchJSON(
+      `https://api.bilibili.com/x/relation/stat?vmid=${MID}`,
+      "https://www.bilibili.com"
+    );
+    if (json.code === 0) return json.data.follower;
+  } catch {}
+  return null;
+}
+
+async function downloadCover(url, bvid) {
+  const file = path.join(COVERS_DIR, `${bvid}.jpg`);
+  try {
+    await access(file);
+    return false; // 已存在
+  } catch {}
+  const res = await fetch(url.replace("http://", "https://"), {
+    headers: { "User-Agent": UA, Referer: "https://www.bilibili.com" },
+  });
+  if (!res.ok) throw new Error(`封面下载失败：${bvid}`);
+  await mkdir(COVERS_DIR, { recursive: true });
+  await writeFile(file, Buffer.from(await res.arrayBuffer()));
+  return true;
+}
+
+function fmtDuration(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function fmtFans(n) {
+  if (n >= 10000) return { fansValue: (n / 10000).toFixed(1), fansUnit: "万" };
+  return { fansValue: String(n), fansUnit: "" };
+}
+
+/* ---------- 主流程 ---------- */
+async function main() {
+  console.log("读取现有 videos.json …");
+  const data = JSON.parse(await readFile(VIDEOS_JSON, "utf-8"));
+  const existing = new Map(data.videos.map((v) => [v.bvid, v]));
+
+  console.log("获取 WBI 密钥 …");
+  const mixinKey = await getWbiKeys();
+
+  console.log(`拉取空间视频列表（mid=${MID}）…`);
+  const list = await fetchSpaceVideos(mixinKey);
+  console.log(`  共 ${list.length} 个视频`);
+
+  let updated = 0;
+  let added = 0;
+  const addedList = [];
+
+  for (const item of list) {
+    const bvid = item.bvid;
+    const old = existing.get(bvid);
+    // 列表接口数据不全，逐个取详情拿精确统计
+    let detail = null;
+    try {
+      detail = await fetchVideoDetail(bvid);
+      await new Promise((r) => setTimeout(r, 250));
+    } catch (e) {
+      console.warn(`  [跳过] ${bvid}：${e.message}`);
+      if (!old) continue;
+    }
+
+    const views = detail?.stat?.view ?? item.play ?? old?.views ?? 0;
+    const likes = detail?.stat?.like ?? old?.likes ?? 0;
+    const duration = detail?.duration ? fmtDuration(detail.duration) : old?.duration ?? "00:00";
+    const fullTitle = detail?.title ?? item.title ?? old?.fullTitle ?? "";
+    const pic = detail?.pic ?? item.pic;
+
+    const isNew = !old;
+    if (isNew) {
+      const entry = {
+        bvid,
+        series: "__pending__",
+        episode: "待归类",
+        title: fullTitle,
+        subtitle: "",
+        duration,
+        views,
+        likes,
+        cover: `covers/${bvid}.jpg`,
+        fullTitle,
+        hidden: true,
+      };
+      data.videos.push(entry);
+      existing.set(bvid, entry);
+      added += 1;
+      addedList.push(fullTitle);
+    } else {
+      if (old.views !== views || old.likes !== likes || old.duration !== duration) {
+        old.views = views;
+        old.likes = likes;
+        old.duration = duration;
+        updated += 1;
+      }
+    }
+
+    if (pic) {
+      try {
+        const got = await downloadCover(pic, bvid);
+        if (got) console.log(`  [封面] 已下载 ${bvid}.jpg`);
+      } catch (e) {
+        console.warn(`  [封面失败] ${bvid}：${e.message}`);
+      }
+    }
+  }
+
+  // 同步粉丝数
+  const fans = await fetchFans();
+  if (fans) {
+    const f = fmtFans(fans);
+    data.profile = { ...data.profile, ...f };
+    console.log(`粉丝数已同步：${f.fansValue}${f.fansUnit}`);
+  }
+
+  await writeFile(VIDEOS_JSON, JSON.stringify(data, null, 2) + "\n", "utf-8");
+
+  console.log("\n完成：");
+  console.log(`  更新统计数据：${updated} 个`);
+  console.log(`  新增视频：${added} 个`);
+  if (addedList.length) {
+    console.log("  新视频已标记 hidden，不会显示在网站上。请在 videos.json 中补全后上线：");
+    for (const t of addedList) console.log(`    - ${t}`);
+  }
+}
+
+main().catch((e) => {
+  console.error("同步失败：", e.message);
+  process.exit(1);
+});

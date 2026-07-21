@@ -1,0 +1,146 @@
+{
+  "categories": [
+    "Python 基础",
+    "数据科学",
+    "C++ 算法",
+    "C++ 核心",
+    "英语词汇"
+  ],
+  "articles": [
+    {
+      "slug": "python-basics-00",
+      "category": "Python 基础",
+      "order": 0,
+      "title": "环境搭建 & 基础知识",
+      "excerpt": "大家好，欢迎来到《从0开始的Python基础课》第0期，",
+      "minutes": 9,
+      "file": "python-basics-00.md"
+    },
+    {
+      "slug": "python-basics-01",
+      "category": "Python 基础",
+      "order": 1,
+      "title": "变量 & 基础数据类型",
+      "excerpt": "我们都知道计算机中有一个必不可少的硬件——内存，程序在运行时的数据都需要先从外存(硬盘)加载到内存中才可以正确运行。假设计算机是一个国家，操作系统就是国务院，内存就像是这个国家的土",
+      "minutes": 10,
+      "file": "python-basics-01.md"
+    },
+    {
+      "slug": "python-basics-02",
+      "category": "Python 基础",
+      "order": 2,
+      "title": "输入输出 & 运算符 & 数据类型转换",
+      "excerpt": "BMI 是国际上常用的衡量人体胖瘦程度以及是否健康的一个标准，简称体质指数，它的通用计算公式为",
+      "minutes": 11,
+      "file": "python-basics-02.md"
+    },
+    {
+      "slug": "python-basics-03",
+      "category": "Python 基础",
+      "order": 3,
+      "title": "分支结构 & 比较运算 & 逻辑运算",
+      "excerpt": "这是非常简单的串联电路，如果关上开关，则灯泡亮。",
+      "minutes": 10,
+      "file": "python-basics-03.md"
+    },
+    {
+      "slug": "data-science-00",
+      "category": "数据科学",
+      "order": 0,
+      "title": "Numpy",
+      "excerpt": "Numpy  是一个开源的科学计算库，用于处理多维数组。其可以处理常见的数组和矩阵。其最大的优势是比 Python 原生处理这些数据的速度更快。",
+      "minutes": 24,
+      "file": "data-science-00.md"
+    },
+    {
+      "slug": "data-science-01",
+      "category": "数据科学",
+      "order": 1,
+      "title": "Pandas",
+      "excerpt": "Pandas是一个以 Numpy 为基础开源的 Python 库。",
+      "minutes": 12,
+      "file": "data-science-01.md"
+    },
+    {
+      "slug": "cpp-algorithm-00",
+      "category": "C++ 算法",
+      "order": 0,
+      "title": "环境搭建 & 递归算法(1)",
+      "excerpt": "本篇文章和视频主要介绍了C++开发环境的搭建和递归算法中的基本数列递归",
+      "minutes": 6,
+      "file": "cpp-algorithm-00.md"
+    },
+    {
+      "slug": "cpp-algorithm-01",
+      "category": "C++ 算法",
+      "order": 1,
+      "title": "递归函数(2) & 递推算法",
+      "excerpt": "本篇文章和视频主要介绍了递归函数的缺陷和递推算法",
+      "minutes": 12,
+      "file": "cpp-algorithm-01.md"
+    },
+    {
+      "slug": "cpp-core-00",
+      "category": "C++ 核心",
+      "order": 0,
+      "title": "内存模型 & 引用",
+      "excerpt": "C++内存模型大体上可以分为四个区域，代码区、全局区、栈区和堆区，他们分别有各自的作用。（一些书籍也会分为五大分区，更加细致一些）",
+      "minutes": 3,
+      "file": "cpp-core-00.md"
+    },
+    {
+      "slug": "cpp-core-01",
+      "category": "C++ 核心",
+      "order": 1,
+      "title": "类和面向对象",
+      "excerpt": "日常生活中，我们会把一些事物进行分类，比如 动物、花、人、电器 等等",
+      "minutes": 3,
+      "file": "cpp-core-01.md"
+    },
+    {
+      "slug": "english-vocab-00",
+      "category": "英语词汇",
+      "order": 0,
+      "title": "GSL 词汇",
+      "excerpt": "art. 这; 那",
+      "minutes": 21,
+      "file": "english-vocab-00.md"
+    },
+    {
+      "slug": "english-vocab-01",
+      "category": "英语词汇",
+      "order": 1,
+      "title": "雅思听力名词",
+      "excerpt": "雅思听力名词",
+      "minutes": 12,
+      "file": "english-vocab-01.md"
+    },
+    {
+      "slug": "english-vocab-02",
+      "category": "英语词汇",
+      "order": 2,
+      "title": "雅思口语词汇",
+      "excerpt": "雅思口语词汇",
+      "minutes": 1,
+      "file": "english-vocab-02.md"
+    },
+    {
+      "slug": "english-vocab-03",
+      "category": "英语词汇",
+      "order": 3,
+      "title": "雅思阅读词汇",
+      "excerpt": "待更新...",
+      "minutes": 3,
+      "file": "english-vocab-03.md"
+    },
+    {
+      "slug": "english-vocab-04",
+      "category": "英语词汇",
+      "order": 4,
+      "title": "雅思写作词汇",
+      "excerpt": "雅思写作词汇",
+      "minutes": 2,
+      "file": "english-vocab-04.md"
+    }
+  ]
+}

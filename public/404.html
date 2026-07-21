@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>LetsLearning</title>
+    <script>
+      // SPA 回退：记录原始路径并回退到站点根（自动兼容根站点与项目子页面两种部署）
+      (function () {
+        var seg = location.pathname.split("/").filter(Boolean);
+        var appRoutes = ["articles"];
+        // 第一段不是应用路由 => 它是 GitHub Pages 的仓库名前缀
+        var base =
+          seg.length > 0 && appRoutes.indexOf(seg[0]) === -1
+            ? "/" + seg[0] + "/"
+            : "/";
+        sessionStorage.setItem(
+          "ll-redirect",
+          location.pathname + location.search + location.hash
+        );
+        location.replace(base);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>
