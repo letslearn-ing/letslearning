@@ -2,10 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import type { GiscusCommentsConfig } from "../../content/types";
 
 const GISCUS_ORIGIN = "https://giscus.app";
+const GISCUS_THEME_ROOT = "https://letslearn.ing/giscus-themes";
 
 function giscusTheme() {
   const root = document.documentElement;
-  return root.classList.contains("light") || root.classList.contains("neu") ? "light" : "dark_dimmed";
+  // 本地 HTTP 页面无法被 HTTPS iframe 当作样式源；开发时使用内置主题，线上加载站点自托管皮肤。
+  const local = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  if (root.classList.contains("neu")) return local ? "light" : `${GISCUS_THEME_ROOT}/neumorphic.css`;
+  if (root.classList.contains("light")) return local ? "light" : `${GISCUS_THEME_ROOT}/liquid-light.css`;
+  return local ? "dark_dimmed" : `${GISCUS_THEME_ROOT}/liquid-dark.css`;
 }
 
 interface Props {

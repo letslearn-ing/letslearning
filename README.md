@@ -78,6 +78,7 @@ public/
 ├── content/                  视频 JSON、文章索引和 Markdown
 ├── covers/                   1280px 本地视频封面
 ├── covers-small/             640px 响应式小封面
+├── giscus-themes/            评论区玻璃/新拟态主题
 └── article-assets/           正文图片
 scripts/
 ├── sync-videos.mjs           同步 B 站数据与优化封面

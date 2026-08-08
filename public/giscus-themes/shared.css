@@ -1,0 +1,224 @@
+/* LetsLearning Giscus shared skin — loaded inside the Giscus iframe. */
+html,
+body,
+.gsc-homepage-bg {
+  background: transparent !important;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter Variable", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.gsc-main {
+  box-sizing: border-box;
+  gap: 1.5rem;
+  padding: 6px 8px 12px;
+  background: transparent !important;
+}
+
+.gsc-comment-box:not(.gsc-comment-box-is-reply),
+.gsc-comment,
+.gsc-reactions-popover {
+  background: var(--ll-card) !important;
+  border: 1px solid var(--ll-border) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--ll-card-shadow) !important;
+  -webkit-backdrop-filter: var(--ll-backdrop);
+  backdrop-filter: var(--ll-backdrop);
+}
+
+.gsc-comment-box-tabs {
+  background: var(--ll-subtle) !important;
+  border-color: var(--ll-border) !important;
+  border-start-start-radius: 17px !important;
+  border-start-end-radius: 17px !important;
+  padding-inline: 6px;
+}
+
+.gsc-comment-box-main {
+  margin: 10px;
+}
+
+.gsc-comment-box-write {
+  background: var(--ll-input) !important;
+  border: 1px solid var(--ll-input-border) !important;
+  border-radius: 13px !important;
+  box-shadow: var(--ll-input-shadow) !important;
+  overflow: hidden;
+}
+
+.gsc-comment-box-write:focus-within {
+  border-color: var(--color-accent-fg) !important;
+  box-shadow: var(--ll-focus-shadow) !important;
+}
+
+.gsc-comment-box-textarea,
+.gsc-comment-box-textarea-extras {
+  background: transparent !important;
+  border-color: var(--ll-input-border) !important;
+  border-radius: 0 !important;
+  border-bottom-style: solid !important;
+}
+
+.gsc-comment-box-textarea {
+  padding: 12px;
+}
+
+.gsc-comment-box-bottom {
+  margin: 10px;
+}
+
+.gsc-comment-header {
+  padding: 12px 16px 0;
+}
+
+.gsc-comment-content {
+  background: transparent !important;
+  padding: 14px 16px;
+}
+
+.gsc-replies,
+.gsc-reply-box {
+  background: var(--ll-subtle) !important;
+  border-color: var(--ll-border) !important;
+}
+
+.gsc-reply {
+  border-color: var(--ll-border) !important;
+}
+
+.gsc-tl-line {
+  background-color: var(--ll-border) !important;
+}
+
+.gsc-reactions-button,
+.gsc-direct-reaction-button,
+.gsc-social-reaction-summary-item,
+.gsc-upvote-button {
+  background: var(--ll-chip) !important;
+  border-color: var(--ll-border) !important;
+  border-radius: 999px !important;
+  box-shadow: var(--ll-chip-shadow) !important;
+}
+
+.btn {
+  background: var(--ll-button) !important;
+  border: 1px solid var(--ll-border) !important;
+  border-radius: 11px !important;
+  box-shadow: var(--ll-button-shadow) !important;
+  transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease !important;
+}
+
+.btn:hover {
+  background: var(--ll-button-hover) !important;
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  box-shadow: var(--ll-button-active-shadow) !important;
+  transform: translateY(0);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #0878d1, #2997ff 55%, #7d7aff) !important;
+  border-color: rgba(110, 193, 255, 0.45) !important;
+  box-shadow: var(--ll-primary-shadow) !important;
+  color: #fff !important;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #006fca, #258eea 55%, #706df0) !important;
+}
+
+.form-control,
+.form-select {
+  background: var(--ll-input) !important;
+  border-color: var(--ll-input-border) !important;
+  border-radius: 11px !important;
+  box-shadow: var(--ll-input-shadow) !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--color-accent-fg) !important;
+  box-shadow: var(--ll-focus-shadow) !important;
+}
+
+.gsc-comment-author-avatar img,
+.gsc-reply-author-avatar img,
+.avatar {
+  border-radius: 11px !important;
+  box-shadow: var(--ll-avatar-shadow) !important;
+}
+
+.markdown code,
+.markdown pre,
+.gsc-reply-content.markdown pre {
+  background: var(--ll-code) !important;
+  border-color: var(--ll-border) !important;
+  border-radius: 10px !important;
+}
+
+.gsc-pagination-button {
+  color: var(--color-accent-fg) !important;
+}
+
+.gsc-toolbar-item:focus-visible,
+.gsc-emoji-button:focus-visible,
+.btn:focus-visible,
+.form-control:focus-visible,
+.gsc-comment-box-textarea:focus-visible {
+  outline: 2px solid #6ec1ff !important;
+  outline-offset: 2px !important;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ll-scrollbar) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ll-scrollbar);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+@media (max-width: 600px) {
+  .gsc-main {
+    padding-inline: 2px;
+  }
+
+  .gsc-comment-box:not(.gsc-comment-box-is-reply),
+  .gsc-comment,
+  .gsc-reactions-popover {
+    border-radius: 15px !important;
+  }
+
+  .gsc-comment-box-tabs {
+    border-start-start-radius: 14px !important;
+    border-start-end-radius: 14px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

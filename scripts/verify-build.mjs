@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { access, readFile } from "node:fs/promises";
+import { access, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -21,6 +21,19 @@ assert.ok(entryScript, "首页应引用构建后的入口脚本");
 const entrySource = await read(entryScript.slice(1));
 assert.match(entrySource, /sourceMappingURL=/);
 await access(path.join(dist, `${entryScript.slice(1)}.map`));
+
+const sharedGiscusTheme = await read("giscus-themes/shared.css");
+assert.match(sharedGiscusTheme, /\.gsc-comment-box/);
+for (const theme of ["liquid-dark.css", "liquid-light.css", "neumorphic.css"]) {
+  const css = await read(`giscus-themes/${theme}`);
+  assert.match(css, /@import url\("\.\/shared\.css"\)/);
+  assert.match(css, /--ll-card:/);
+}
+const assetFiles = await readdir(path.join(dist, "assets"));
+const clientSources = await Promise.all(
+  assetFiles.filter((file) => file.endsWith(".js")).map((file) => read(`assets/${file}`))
+);
+assert.match(clientSources.join("\n"), /giscus-themes/);
 
 const articlesIndex = await read("articles/index.html");
 assert.match(articlesIndex, /<title>文章与学习笔记 · LetsLearning<\/title>/);
