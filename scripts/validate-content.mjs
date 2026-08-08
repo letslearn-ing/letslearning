@@ -183,6 +183,17 @@ export async function validateContent(root = PROJECT_ROOT) {
     errors.push('site.json 的 analytics.provider 只能是 "busuanzi" 或 "none"');
   }
 
+  if (!site?.comments || !["giscus", "none"].includes(site.comments.provider)) {
+    errors.push('site.json 的 comments.provider 只能是 "giscus" 或 "none"');
+  } else if (site.comments.provider === "giscus") {
+    if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(site.comments.repo ?? "")) {
+      errors.push("site.json 的 comments.repo 必须是 owner/repository 格式");
+    }
+    if (!/^R_/.test(site.comments.repoId ?? "")) errors.push("site.json 缺少有效的 Giscus repoId");
+    if (!site.comments.category) errors.push("site.json 缺少 Giscus category");
+    if (!/^DIC_/.test(site.comments.categoryId ?? "")) errors.push("site.json 缺少有效的 Giscus categoryId");
+  }
+
   return {
     errors,
     warnings,

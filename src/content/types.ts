@@ -49,12 +49,26 @@ export interface ArticlesData {
   articles: ArticleMeta[];
 }
 
+export interface GiscusCommentsConfig {
+  provider: "giscus";
+  repo: string;
+  repoId: string;
+  category: string;
+  categoryId: string;
+}
+
+export interface DisabledCommentsConfig {
+  provider: "none";
+}
+
 /** 站点级配置（public/content/site.json） */
 export interface SiteConfig {
   analytics: {
     /** 访问统计服务：busuanzi = 不蒜子（免费免注册）；none = 关闭统计 */
     provider: "busuanzi" | "none";
   };
+  /** 评论存储在 GitHub Discussions，无需自建后端。 */
+  comments: GiscusCommentsConfig | DisabledCommentsConfig;
 }
 
 export interface Content {

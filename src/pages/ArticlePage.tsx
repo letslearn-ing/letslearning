@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
+import Comments from "../components/letslearning/Comments";
 import DocsLayout from "../components/letslearning/DocsLayout";
 import Seo from "../components/letslearning/Seo";
 import { useContent } from "../content/ContentContext";
@@ -21,7 +22,7 @@ interface BodyState {
 
 export default function ArticlePage() {
   const { slug } = useParams();
-  const { articlesData } = useContent();
+  const { articlesData, site } = useContent();
   const { articles } = articlesData;
   const article = articles.find((item) => item.slug === slug);
 
@@ -247,6 +248,10 @@ export default function ArticlePage() {
             </Link>
           )}
         </nav>
+
+        {body !== null && site.comments.provider === "giscus" && (
+          <Comments key={article.slug} articleSlug={article.slug} config={site.comments} />
+        )}
       </motion.div>
 
       {createPortal(

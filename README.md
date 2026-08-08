@@ -5,13 +5,14 @@ LetsLearning 的视频与文章聚合站，线上地址：<https://letslearn.ing
 ## 功能
 
 - B 站视频系列、精选推荐和站内播放器
-- Markdown 文章、分类目录、上一篇/下一篇与图片放大
+- Markdown 文章、分类目录、上一篇/下一篇、图片放大与文章评论
 - 视频标题、文章元数据及文章正文全文搜索
 - 深色、浅色和新拟态三套主题
 - 桌面与移动端响应式布局
 - 文章独立 SEO、Open Graph、JSON-LD、sitemap 和 robots
 - GitHub Pages 自动构建与发布
 - B 站视频数据/封面同步和不蒜子访问统计
+- 基于 Giscus + GitHub Discussions 的无服务器评论区
 
 ## 技术栈
 
@@ -21,6 +22,7 @@ LetsLearning 的视频与文章聚合站，线上地址：<https://letslearn.ing
 - Framer Motion
 - React Markdown + GFM
 - React Router
+- Giscus + GitHub Discussions
 
 ## 本地开发
 
@@ -88,6 +90,6 @@ scripts/
 
 ## 部署
 
-推送到 `main` 分支后，`.github/workflows/deploy.yml` 会依次执行依赖安装、lint、测试、构建验证和 GitHub Pages 发布。
+推送到 `main` 分支后，`.github/workflows/deploy.yml` 会依次执行依赖安装、lint、测试、构建验证和 GitHub Pages 发布。文章评论由 Giscus 写入当前仓库的 GitHub Discussions，不需要自建 API、数据库或服务器。
 
 站点使用自定义域名 `letslearn.ing`，构建资源固定从域名根路径加载。若要改成 GitHub Pages 仓库子路径部署，需要同步调整 Vite base、路由和静态入口生成逻辑。

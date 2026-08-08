@@ -50,9 +50,12 @@ export function loadSiteContent(): Promise<Content> {
   contentPending = Promise.all([
     fetchJson<VideosData>("/content/videos.json"),
     fetchJson<ArticlesData>("/content/articles/index.json"),
-    fetchJson<SiteConfig>("/content/site.json").catch(() => ({
-      analytics: { provider: "none" as const },
-    })),
+    fetchJson<SiteConfig>("/content/site.json").catch(
+      (): SiteConfig => ({
+        analytics: { provider: "none" },
+        comments: { provider: "none" },
+      })
+    ),
   ])
     .then(([videosData, articlesData, site]) => {
       const categoryOrder = new Map(articlesData.categories.map((category, index) => [category, index]));

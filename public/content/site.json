@@ -1,5 +1,12 @@
 {
   "analytics": {
     "provider": "busuanzi"
+  },
+  "comments": {
+    "provider": "giscus",
+    "repo": "letslearn-ing/letslearning",
+    "repoId": "R_kgDOTfPQMw",
+    "category": "Announcements",
+    "categoryId": "DIC_kwDOTfPQM84DC8Nk"
   }
 }
