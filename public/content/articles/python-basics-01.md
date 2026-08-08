@@ -68,7 +68,7 @@ print(x)
 
 运行结果：
 
-![](article-assets/python-basics/01-1.png)
+![变量 & 基础数据类型配图 1](article-assets/python-basics/01-1.png)
 
 可以看到第一个 `print()` 打印出来的结果是 `10` ，第二个 `print()` 打印出来的结果是 `20` 。变量的值改变了。在 `Python` 中这个操作叫做变量的重新赋值。
 
@@ -84,7 +84,7 @@ print(y)
 
 运行结果：
 
-![](article-assets/python-basics/01-2.png)
+![变量 & 基础数据类型配图 2](article-assets/python-basics/01-2.png)
 
 在这段代码中，首先把数字 `10` 赋值给变量 `x` ，第二行代码是把变量 `x` 赋值给变量 `y` ，最后打印结果，结果就是把变量 `x` 的值给了变量 `y` ，因此结果是 `10` 。
 
@@ -98,7 +98,7 @@ print(y)
 
 运行结果：
 
-![](article-assets/python-basics/01-3.png)
+![变量 & 基础数据类型配图 3](article-assets/python-basics/01-3.png)
 
 `print()` 也可以一次输出多个，比如这个代码就可以改为
 
@@ -109,7 +109,7 @@ print(x, y)
 
 运行结果：
 
-![](article-assets/python-basics/01-4.png)
+![变量 & 基础数据类型配图 4](article-assets/python-basics/01-4.png)
 
 接下来我们再来看赋值运算符 `=` 号的右边，`=` 右边是变量的值，它可以是任意数据类型的，这里我们需要学习一个新的知识点——数据类型。
 
@@ -139,7 +139,7 @@ print(q)
 
 运行结果：
 
-![](article-assets/python-basics/01-5.png)
+![变量 & 基础数据类型配图 5](article-assets/python-basics/01-5.png)
 
 ### 查看变量数据类型函数——type()
 
@@ -162,7 +162,7 @@ print(type(x))
 
 运行结果：
 
-![](article-assets/python-basics/01-6.png)
+![变量 & 基础数据类型配图 6](article-assets/python-basics/01-6.png)
 
 可以看到结果中显示了 `<class 'int'>` ，int 是 Python 中整型的表达。因此可以知道变量 x 中存储的数据是整型，同样的方法可以查看变量 `y` 的数据类型：
 
@@ -182,7 +182,7 @@ print(type(y))
 
 运行结果：
 
-![](article-assets/python-basics/01-7.png)
+![变量 & 基础数据类型配图 7](article-assets/python-basics/01-7.png)
 
 可以看到变量 y 的数据类型是 `str`，即字符串类型。
 
@@ -203,7 +203,7 @@ print(id(x))
 
 运行结果：
 
-![](article-assets/python-basics/01-8.png)
+![变量 & 基础数据类型配图 8](article-assets/python-basics/01-8.png)
 
 需要注意的是，你的代码打印出的结果和我的大概率是不一样的，因为在我的计算机内存中数字 `10` 存储的位置和你的大概率不是在同一块内存地址上。
 
@@ -226,7 +226,7 @@ print(id(x))
 
 运行结果：
 
-![](article-assets/python-basics/01-9.png)
+![变量 & 基础数据类型配图 9](article-assets/python-basics/01-9.png)
 
 可以看到结果并不一致，验证了在 `Python` 中变量其实存储的并不是真实的数据，而是数据的内存地址。
 
@@ -245,7 +245,7 @@ print(id(y))
 
 运行结果：
 
-![](article-assets/python-basics/01-10.png)
+![变量 & 基础数据类型配图 10](article-assets/python-basics/01-10.png)
 
 从结果可以看得出后面两个地址是一样的，再一次证实在 `Python` 中变量存储的其实是地址而不是真实的数据。
 
@@ -253,21 +253,21 @@ print(id(y))
 
 变量 `x` 保存了这个地址
 
-![](article-assets/python-basics/01-11.jpeg)
+![变量 & 基础数据类型配图 11](article-assets/python-basics/01-11.jpeg)
 
 然后有一个数字 `20` ，它存储在另外一块内存中
 
-![](article-assets/python-basics/01-12.jpeg)
+![变量 & 基础数据类型配图 12](article-assets/python-basics/01-12.jpeg)
 
 把数字 `20` 赋值给变量 `x` 实际是把它的内存地址给到了 `x` 。
 
  
 
-![](article-assets/python-basics/01-13.jpeg)
+![变量 & 基础数据类型配图 13](article-assets/python-basics/01-13.jpeg)
 
 再然后是把变量 `x` 赋值给变量 `y` ，实际是把变量 `x` 中的内存地址赋值给了变量 `y`。
 
-![](article-assets/python-basics/01-14.jpeg)
+![变量 & 基础数据类型配图 14](article-assets/python-basics/01-14.jpeg)
 
 因此实际上变量 `x` 和变量 `y` 中存储的是同一个内存地址。这种实际存储的是内存地址的情况，我们称为引用。可以说变量 `x` 和 变量 `y` 引用了同一块内存。因此修改变量的值实际上是更换了变量的引用，而不是真的修改了内存中存储的那个数据。因此 `x = 10` 这样的一句代码，我们除了可以说“把数字 `10` 赋值给了变量 `x` ”之外，还可以说“变量 `x` 指向了数字 `10` 的内存地址”。
 

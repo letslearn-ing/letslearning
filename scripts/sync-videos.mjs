@@ -21,6 +21,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const VIDEOS_JSON = path.join(ROOT, "public/content/videos.json");
 const COVERS_DIR = path.join(ROOT, "public/covers");
+const SMALL_COVERS_DIR = path.join(ROOT, "public/covers-small");
 
 const MID = 25488437; // UP 主空间 ID
 const UA =
@@ -115,19 +116,44 @@ async function fetchFans() {
   return null;
 }
 
-async function downloadCover(url, bvid) {
-  const file = path.join(COVERS_DIR, `${bvid}.jpg`);
+async function fileExists(file) {
   try {
     await access(file);
-    return false; // 已存在
-  } catch {}
-  const res = await fetch(url.replace("http://", "https://"), {
-    headers: { "User-Agent": UA, Referer: "https://www.bilibili.com" },
-  });
-  if (!res.ok) throw new Error(`封面下载失败：${bvid}`);
-  await mkdir(COVERS_DIR, { recursive: true });
-  await writeFile(file, Buffer.from(await res.arrayBuffer()));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function downloadCoverVariant(source, bvid, directory, transform) {
+  const file = path.join(directory, `${bvid}.jpg`);
+  if (await fileExists(file)) return false;
+
+  const candidates = [`${source}${transform}`, source];
+  let response = null;
+  for (const candidate of candidates) {
+    const result = await fetch(candidate, {
+      headers: { "User-Agent": UA, Referer: "https://www.bilibili.com" },
+    });
+    if (result.ok) {
+      response = result;
+      break;
+    }
+  }
+  if (!response) throw new Error(`封面下载失败：${bvid}`);
+  await mkdir(directory, { recursive: true });
+  await writeFile(file, Buffer.from(await response.arrayBuffer()));
   return true;
+}
+
+async function downloadCover(url, bvid) {
+  const source = url.replace("http://", "https://");
+  // 1280px 用于剧场大图，640px 由卡片和搜索结果通过 srcset 按需加载。
+  const downloaded = await Promise.all([
+    downloadCoverVariant(source, bvid, COVERS_DIR, "@1280w_720h_1c.jpg"),
+    downloadCoverVariant(source, bvid, SMALL_COVERS_DIR, "@640w_360h_1c.jpg"),
+  ]);
+  return downloaded.some(Boolean);
 }
 
 function fmtDuration(sec) {

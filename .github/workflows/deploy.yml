@@ -22,17 +22,18 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
-          # 缓存损坏曾导致 npm ci 崩溃（Exit handler never called），
-          # 用依赖锁哈希做 key 前缀，损坏时改 CACHE_RESET 即可整组作废重建
           cache-dependency-path: package-lock.json
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
-        env:
-          CACHE_RESET: "1"
-      - run: npm run build
+      - name: Lint
+        run: npm run lint
+      - name: Test
+        run: npm test
+      - name: Build and verify static routes
+        run: npm run build
 
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation } from "react-router";
 import type { JSX } from "react";
 import { useSpecular } from "../../hooks/useSpecular";
-import { repoBase } from "../../utils/base";
+import { useDialog } from "../../hooks/useDialog";
 
 export type Theme = "dark" | "light" | "neu";
 
@@ -85,8 +85,7 @@ function useMagnify(itemCount: number) {
 export default function Nav({ theme, onThemeChange, onOpenSearch }: Props) {
   const { pathname } = useLocation();
   const home = pathname === "/";
-  const base = repoBase();
-  const hash = (h: string) => (home ? h : `${base}${h}`);
+  const hash = (value: string) => (home ? value : `/${value}`);
 
   const magItems = [...sections, { label: "文章", hash: "/articles" }];
   const { barRef, scales, onMove, onLeave } = useMagnify(magItems.length);
@@ -94,9 +93,10 @@ export default function Nav({ theme, onThemeChange, onOpenSearch }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const themeMenuRef = useRef<HTMLDivElement>(null);
+  const mobilePanelRef = useRef<HTMLDivElement>(null);
+  const closeMobileMenu = useCallback(() => setMobileOpen(false), []);
 
-  // 路由变化时收起移动菜单
-  useEffect(() => setMobileOpen(false), [pathname]);
+  useDialog({ open: mobileOpen, onClose: closeMobileMenu, containerRef: mobilePanelRef });
 
   // 主题下拉：点击外部 / Esc 关闭
   useEffect(() => {
@@ -175,7 +175,8 @@ export default function Nav({ theme, onThemeChange, onOpenSearch }: Props) {
 
         {/* 移动端汉堡按钮 */}
         <button
-          onClick={() => setMobileOpen((v) => !v)}
+          type="button"
+          onClick={() => setMobileOpen((value) => !value)}
           aria-label={mobileOpen ? "关闭菜单" : "打开菜单"}
           aria-expanded={mobileOpen}
           className="glass-chip ml-3 flex h-10 w-10 items-center justify-center rounded-full transition-transform duration-500 hover:scale-[1.06] active:scale-[0.94] md:hidden"
@@ -197,7 +198,11 @@ export default function Nav({ theme, onThemeChange, onOpenSearch }: Props) {
 
         {/* 搜索 */}
         <button
-          onClick={onOpenSearch}
+          type="button"
+          onClick={() => {
+            closeMobileMenu();
+            onOpenSearch();
+          }}
           aria-label="搜索"
           className="glass-chip ml-3 flex h-10 w-10 items-center justify-center rounded-full transition-transform duration-500 hover:scale-[1.06] active:scale-[0.94]"
           style={{ transitionTimingFunction: "cubic-bezier(0.16,1,0.3,1)" }}
@@ -212,7 +217,8 @@ export default function Nav({ theme, onThemeChange, onOpenSearch }: Props) {
         {/* —— 窄屏：单按钮 + 下拉（< sm 显示，大幅缩短导航条）—— */}
         <div ref={themeMenuRef} className="relative ml-2 sm:hidden">
           <button
-            onClick={() => setThemeMenuOpen((v) => !v)}
+            type="button"
+            onClick={() => setThemeMenuOpen((value) => !value)}
             aria-label={`主题：${activeTheme.label}，点击切换`}
             aria-expanded={themeMenuOpen}
             aria-haspopup="listbox"
@@ -237,6 +243,7 @@ export default function Nav({ theme, onThemeChange, onOpenSearch }: Props) {
                   return (
                     <button
                       key={opt.id}
+                      type="button"
                       role="option"
                       aria-selected={active}
                       onClick={() => {
@@ -269,6 +276,7 @@ export default function Nav({ theme, onThemeChange, onOpenSearch }: Props) {
             return (
               <button
                 key={opt.id}
+                type="button"
                 onClick={() => onThemeChange(opt.id)}
                 aria-label={opt.label}
                 title={opt.label}
@@ -313,10 +321,11 @@ export default function Nav({ theme, onThemeChange, onOpenSearch }: Props) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
               className="fixed inset-0 z-[65] md:hidden"
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMobileMenu}
             >
               <div
                 className="absolute inset-0"
+                aria-hidden="true"
                 style={{
                   background: "rgb(var(--ink) / 0.65)",
                   backdropFilter: "blur(16px)",
@@ -324,18 +333,36 @@ export default function Nav({ theme, onThemeChange, onOpenSearch }: Props) {
                 }}
               />
               <motion.div
+                ref={mobilePanelRef}
                 initial={{ y: -24, opacity: 0, scale: 0.97 }}
                 animate={{ y: 0, opacity: 1, scale: 1 }}
                 exit={{ y: -18, opacity: 0, scale: 0.98 }}
                 transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                 className="glass-deep glass-sheen absolute inset-x-4 top-24 rounded-[26px] p-3"
-                onClick={(e) => e.stopPropagation()}
+                onClick={(event) => event.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-label="移动导航"
+                tabIndex={-1}
               >
+                <div className="flex items-center justify-between px-4 py-2">
+                  <span className="t-60 text-[12px] font-semibold tracking-[0.16em]">导航</span>
+                  <button
+                    type="button"
+                    onClick={closeMobileMenu}
+                    className="glass-chip flex h-9 w-9 items-center justify-center rounded-full t-80"
+                    aria-label="关闭导航"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth="2" aria-hidden>
+                      <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+                    </svg>
+                  </button>
+                </div>
                 {sections.map((l, i) => (
                   <motion.a
                     key={l.hash}
                     href={hash(l.hash)}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={closeMobileMenu}
                     initial={{ opacity: 0, x: -14 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.05 + i * 0.05, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
@@ -354,7 +381,7 @@ export default function Nav({ theme, onThemeChange, onOpenSearch }: Props) {
                 >
                   <Link
                     to="/articles"
-                    onClick={() => setMobileOpen(false)}
+                    onClick={closeMobileMenu}
                     className={`flex items-center justify-between rounded-2xl px-5 py-4 text-[16px] font-medium hover-surface-1 ${
                       pathname.startsWith("/articles") ? "t-100" : "t-80"
                     }`}

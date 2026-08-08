@@ -3,8 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
     <meta name="description" content="LetsLearning —— 把复杂，讲清楚。编程知识 · 原理科普 · 实用工具，从 0 开始，一步一步。站内直接观看全部视频。" />
     <meta name="theme-color" content="#050508" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://letslearn.ing/" />
+    <link rel="preload" href="/content/videos.json" as="fetch" crossorigin="anonymous" />
+    <link rel="preload" href="/content/articles/index.json" as="fetch" crossorigin="anonymous" />
+    <link rel="preload" href="/content/site.json" as="fetch" crossorigin="anonymous" />
+    <script>
+      // 在 CSS 和 React 加载前恢复主题，避免浅色/新拟态模式出现深色闪屏。
+      try {
+        var savedTheme = localStorage.getItem("ll-theme");
+        if (savedTheme === "light" || savedTheme === "neu") {
+          document.documentElement.classList.add(savedTheme);
+          document.documentElement.style.colorScheme = "light";
+        } else {
+          document.documentElement.style.colorScheme = "dark";
+        }
+      } catch (_) {
+        document.documentElement.style.colorScheme = "dark";
+      }
+    </script>
 
     <!-- favicon -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
@@ -16,36 +37,17 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="LetsLearning" />
     <meta property="og:title" content="LetsLearning · 把复杂，讲清楚" />
-    <meta property="og:description" content="编程知识 · 原理科普 · 实用工具。22 期原创视频从 0 讲起，站内直接观看。" />
+    <meta property="og:description" content="编程知识 · 原理科普 · 实用工具。原创视频从 0 讲起，站内直接观看。" />
+    <meta property="og:url" content="https://letslearn.ing/" />
     <meta property="og:image" content="https://letslearn.ing/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="LetsLearning · 把复杂，讲清楚" />
-    <meta name="twitter:description" content="编程知识 · 原理科普 · 实用工具。22 期原创视频从 0 讲起，站内直接观看。" />
+    <meta name="twitter:description" content="编程知识 · 原理科普 · 实用工具。原创视频从 0 讲起，站内直接观看。" />
     <meta name="twitter:image" content="https://letslearn.ing/og-image.png" />
 
     <title>LetsLearning · 把复杂，讲清楚</title>
-    <script>
-      // 配合 404.html：恢复 SPA 原始路径；
-      // 同时注入 <base>，钉住相对资源的解析基准（兼容根站点与项目子页面）
-      (function () {
-        var seg = location.pathname.split("/").filter(Boolean);
-        var appRoutes = ["articles"];
-        var base =
-          seg.length > 0 && appRoutes.indexOf(seg[0]) === -1
-            ? "/" + seg[0] + "/"
-            : "/";
-        var b = document.createElement("base");
-        b.href = base;
-        document.head.appendChild(b);
-        var r = sessionStorage.getItem("ll-redirect");
-        if (r) {
-          sessionStorage.removeItem("ll-redirect");
-          history.replaceState(null, "", r);
-        }
-      })();
-    </script>
   </head>
   <body>
     <div id="root"></div>

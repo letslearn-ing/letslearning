@@ -50,17 +50,11 @@ export default function Hero() {
           个人势 · B 站知识区 UP 主
         </motion.div>
 
-        <motion.h1
-          variants={fadeUp}
-          initial="hidden"
-          animate="show"
-          custom={1}
-          className="headline-gradient text-balance text-[clamp(3rem,9vw,6.5rem)] font-semibold leading-[1.04] tracking-[-0.03em]"
-        >
+        <h1 className="headline-gradient text-balance text-[clamp(3rem,9vw,6.5rem)] font-semibold leading-[1.04] tracking-[-0.03em]">
           把复杂，
           <br />
           <span className="accent-gradient">讲清楚。</span>
-        </motion.h1>
+        </h1>
 
         <motion.p
           variants={fadeUp}
@@ -83,7 +77,7 @@ export default function Hero() {
         >
           <a
             href="#watch"
-            className="btn-primary group flex h-12 items-center gap-2 rounded-full bg-[#2997ff] px-7 text-[15px] font-semibold text-white shadow-[0_8px_30px_-6px_rgba(41,151,255,0.55)] transition-all duration-500 hover:bg-[#3ba2ff] hover:shadow-[0_10px_40px_-4px_rgba(41,151,255,0.7)] active:scale-[0.97]"
+            className="btn-primary group flex h-12 items-center gap-2 rounded-full bg-[#0878d1] px-7 text-[15px] font-semibold text-white shadow-[0_8px_30px_-6px_rgba(8,120,209,0.55)] transition-all duration-500 hover:bg-[#006fca] hover:shadow-[0_10px_40px_-4px_rgba(8,120,209,0.65)] active:scale-[0.97]"
             style={{ transitionTimingFunction: "cubic-bezier(0.16,1,0.3,1)" }}
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden>

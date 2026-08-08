@@ -86,9 +86,9 @@ int main()
 
 **运行结果：**
 
-![](article-assets/cpp-core/00-1.png)
+![内存模型 & 引用配图 1](article-assets/cpp-core/00-1.png)
 
-![](article-assets/cpp-core/00-2.png)
+![内存模型 & 引用配图 2](article-assets/cpp-core/00-2.png)
 
 ### 程序运行后：
 
@@ -124,7 +124,7 @@ int main()
 
 **运行结果：**
 
-![](article-assets/cpp-core/00-3.png)
+![内存模型 & 引用配图 3](article-assets/cpp-core/00-3.png)
 
 运行结果报错，这是因为在栈区开辟内存是由编译器自动释放的，在函数运行结束之后则自动释放掉了，因此不能返回地址。
 
@@ -158,7 +158,7 @@ int main()
 
 **运行结果：**
 
-![](article-assets/cpp-core/00-4.png)
+![内存模型 & 引用配图 4](article-assets/cpp-core/00-4.png)
 
 **代码测试：**（delete关键字释放堆区内存）
 
@@ -189,7 +189,7 @@ int main()
 
 **运行结果：**
 
-![](article-assets/cpp-core/00-5.png)
+![内存模型 & 引用配图 5](article-assets/cpp-core/00-5.png)
 
 **在堆区创建一个数组**
 
@@ -227,12 +227,12 @@ int main()
 
 **运行结果：**
 
-![](article-assets/cpp-core/00-6.png)
+![内存模型 & 引用配图 6](article-assets/cpp-core/00-6.png)
 
 ## 总结
 
-![](article-assets/cpp-core/00-7.png)
+![内存模型 & 引用配图 7](article-assets/cpp-core/00-7.png)
 
 ## 引用
 
-待更新...
+> 本节内容正在整理，将在后续更新中继续补充。

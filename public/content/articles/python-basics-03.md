@@ -1,8 +1,8 @@
 # 分支结构 & 比较运算 & 逻辑运算
 
-![](article-assets/python-basics/03-1.jpeg)
+![分支结构 & 比较运算 & 逻辑运算配图 1](article-assets/python-basics/03-1.jpeg)
 
-![](article-assets/python-basics/03-2.jpeg)
+![分支结构 & 比较运算 & 逻辑运算配图 2](article-assets/python-basics/03-2.jpeg)
 
 这是非常简单的串联电路，如果关上开关，则灯泡亮。
 
@@ -12,7 +12,7 @@
 
 ## 分支结构
 
-在此之前我们编写的程序是这样的：（可查看：[>>上一期](./02.md)）
+在此之前我们编写的程序是这样的：（可查看：[>>上一期](/articles/python-basics-02)）
 
 ```python
 weight = int(input("请输入你的体重："))
@@ -26,7 +26,7 @@ print("你的BMI数值是:", BMI)
 
 顺序结构虽然可以解决计算、输入输出问题，但不能做判断、选择。对于需要先判断然后再选择的情况就需要分支结构来解决了，比如开关控制灯泡的亮和灭，使用流程图表达是这样的：
 
-![](article-assets/python-basics/03-3.jpeg)
+![分支结构 & 比较运算 & 逻辑运算配图 3](article-assets/python-basics/03-3.jpeg)
 
 这就是典型的分支结构，首先输入“开”或者“关”，然后判断是否是开，如果是开，则灯泡亮，如果不是开，则灯泡灭，最后结束。
 
@@ -69,7 +69,7 @@ print(x, type(x))
 
 运行结果：
 
-![](article-assets/python-basics/03-4.png)
+![分支结构 & 比较运算 & 逻辑运算配图 4](article-assets/python-basics/03-4.png)
 
 看到结果是 `True` ，类型是 `bool` ， `bool` 就是布尔类型的意思。布尔类型就两个值，`True` 和
 
@@ -102,9 +102,9 @@ print("程序运行结束")
 
 运行结果：
 
-![](article-assets/python-basics/03-5.png)
+![分支结构 & 比较运算 & 逻辑运算配图 5](article-assets/python-basics/03-5.png)
 
-![](article-assets/python-basics/03-6.png)
+![分支结构 & 比较运算 & 逻辑运算配图 6](article-assets/python-basics/03-6.png)
 
 输入“开”之后，打印了“亮”，最后输出了程序运行结束。
 
@@ -152,11 +152,11 @@ print("程序运行结束")
 
 运行结果：
 
-![](article-assets/python-basics/03-7.png)
+![分支结构 & 比较运算 & 逻辑运算配图 7](article-assets/python-basics/03-7.png)
 
 在这个程序中，其实只要输入的不是开，则最终打印输出的结果都应该是灭，再运行一下程序查看：
 
-![](article-assets/python-basics/03-8.png)
+![分支结构 & 比较运算 & 逻辑运算配图 8](article-assets/python-basics/03-8.png)
 
 因为只要 `if` 判断表达式不成立，则就会执行 `else` 下的语句。所以这个程序并不是很好，我们可以把它改为必须输入的是“关”，才会打印输出“灭”。整个程序可以变成：如果输入的是“开”，则打印输出“亮”，如果输入的是“关”，则打印输出“灭”，如果输入其他的文字，则打印输出“输入有误”。
 
@@ -200,7 +200,7 @@ else:
 
 所以，其实这段代码是有问题的，比如我们输入 `100` ，
 
-![](article-assets/python-basics/03-9.png)
+![分支结构 & 比较运算 & 逻辑运算配图 9](article-assets/python-basics/03-9.png)
 
 最终打印输出的也是 “及格”，而不是“极佳”。这显然不是我们想要的结果。
 
@@ -239,7 +239,7 @@ print("程序运行结束")
 
 运行结果：
 
-![](article-assets/python-basics/03-10.png)
+![分支结构 & 比较运算 & 逻辑运算配图 10](article-assets/python-basics/03-10.png)
 
 输入“关”，则输出了“灭”。程序正确运行。
 
@@ -247,7 +247,7 @@ print("程序运行结束")
 
 串联电路还是比较简单的，假设现在有一个这样的电路
 
-![](article-assets/python-basics/03-11.jpeg)
+![分支结构 & 比较运算 & 逻辑运算配图 11](article-assets/python-basics/03-11.jpeg)
 
 这里想要灯泡亮，那么就需要满足 `开关1` 或者 `开关2` 的任意一个合上，
 
@@ -276,7 +276,7 @@ print("程序运行结束")
 
 还有一个电路是这样的：
 
-![](article-assets/python-basics/03-12.jpeg)
+![分支结构 & 比较运算 & 逻辑运算配图 12](article-assets/python-basics/03-12.jpeg)
 
 这里想要灯泡亮起，那么就需要 `开关x1` 和 `开关x2` 同时都要关上。
 

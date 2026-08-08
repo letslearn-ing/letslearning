@@ -4,13 +4,13 @@
 
 BMI 是国际上常用的衡量人体胖瘦程度以及是否健康的一个标准，简称体质指数，它的通用计算公式为
 
-![](article-assets/python-basics/02-1.svg)
+![输入输出 & 运算符 & 数据类型转换配图 1](article-assets/python-basics/02-1.svg)
 
 其中体重的单位是千克，身高的单位是米，比如我的体重是 48 kg，身高是 1.73 m，
 
 那么我的 BMI 则是 
 
-![](article-assets/python-basics/02-2.svg)
+![输入输出 & 运算符 & 数据类型转换配图 2](article-assets/python-basics/02-2.svg)
 
 通常体质指数小于18.5属于消瘦，体质指数在18.5到24（包含18.5，包含24）之间则为正常值，超过24则为超重。从 BMI 可以看出我是属于消瘦那一类的，体质指数一定程度上反应了身体的状况，不在正常值的话建议定期去医院体检。
 
@@ -33,7 +33,7 @@ print(x)
 
 运行程序来看看结果：
 
-![](article-assets/python-basics/02-3.png)
+![输入输出 & 运算符 & 数据类型转换配图 3](article-assets/python-basics/02-3.png)
 
 在运行程序之后，会有一个光标停留在终端中等待我们的输入，一般把这个称为阻塞，输入数字 `10` 之后回车，
 
@@ -50,11 +50,11 @@ print(x)
 
 输入前：
 
-![](article-assets/python-basics/02-4.png)
+![输入输出 & 运算符 & 数据类型转换配图 4](article-assets/python-basics/02-4.png)
 
 输入后：
 
-![](article-assets/python-basics/02-5.png)
+![输入输出 & 运算符 & 数据类型转换配图 5](article-assets/python-basics/02-5.png)
 
 了解了输入 `input()` 的基本用法之后，来实现一下程序的输入
 
@@ -66,7 +66,7 @@ print(weight, height)
 
 运行结果：
 
-![](article-assets/python-basics/02-6.png)
+![输入输出 & 运算符 & 数据类型转换配图 6](article-assets/python-basics/02-6.png)
 
 ## 算数运算
 
@@ -93,7 +93,7 @@ print(5 / 2)
 
 运行结果：
 
-![](article-assets/python-basics/02-7.png)
+![输入输出 & 运算符 & 数据类型转换配图 7](article-assets/python-basics/02-7.png)
 
 可以看到第一行代码的运行结果是 `2` ，第二行代码的运行结果是 `2.5` 。 
 
@@ -109,7 +109,7 @@ print(5 % 2)
 
 运行结果：
 
-![](article-assets/python-basics/02-8.png)
+![输入输出 & 运算符 & 数据类型转换配图 8](article-assets/python-basics/02-8.png)
 
 最后还有一个是 `**` 这个是幂运算的符号，比如 `2**3` 表达的就是 `2的3次方` 。编写代码来验证一下：
 
@@ -119,13 +119,13 @@ print(2**3)
 
 运行结果：
 
-![](article-assets/python-basics/02-9.png)
+![输入输出 & 运算符 & 数据类型转换配图 9](article-assets/python-basics/02-9.png)
 
 这就是 `Python` 中的算数运算了，这些符号被称为算数运算符。
 
 了解了这些算数运算之后，我们来继续编写程序，根据 BMI 公式
 
-![](article-assets/python-basics/02-10.svg)
+![输入输出 & 运算符 & 数据类型转换配图 10](article-assets/python-basics/02-10.svg)
 
 ```python
 weight = input("请输入你的体重：")
@@ -136,7 +136,7 @@ print(BMI)
 
 运行结果：
 
-![](article-assets/python-basics/02-11.png)
+![输入输出 & 运算符 & 数据类型转换配图 11](article-assets/python-basics/02-11.png)
 
 会发现出错了，这是为什么呢？
 
@@ -161,7 +161,7 @@ print(x, type(x))
 
 运行结果：
 
-![](article-assets/python-basics/02-12.png)
+![输入输出 & 运算符 & 数据类型转换配图 12](article-assets/python-basics/02-12.png)
 
 输入了数字 `1.73` ，查看到结果是字符串。说明通过 `input()` 输入的数字会变为字符串。
 
@@ -187,7 +187,7 @@ print(x, type(x))
 
 运行结果：
 
-![](article-assets/python-basics/02-13.png)
+![输入输出 & 运算符 & 数据类型转换配图 13](article-assets/python-basics/02-13.png)
 
 通过结果可以看出，变量 `x` 中保存的数据已经是整型了。
 
@@ -201,7 +201,7 @@ print(x, type(x))
 
 运行结果：
 
-![](article-assets/python-basics/02-14.png)
+![输入输出 & 运算符 & 数据类型转换配图 14](article-assets/python-basics/02-14.png)
 
 可以看到结果变成了浮点类型。
 
@@ -219,7 +219,7 @@ print(x, type(x))
 
 运行结果：
 
-![](article-assets/python-basics/02-15.png)
+![输入输出 & 运算符 & 数据类型转换配图 15](article-assets/python-basics/02-15.png)
 
 通过结果可以看到已经转换为字符串类型了。
 
@@ -258,7 +258,7 @@ print(BMI)
 
 运行程序来测试一下：
 
-![](article-assets/python-basics/02-16.png)
+![输入输出 & 运算符 & 数据类型转换配图 16](article-assets/python-basics/02-16.png)
 
 可以看到结果已经计算出来了。结果很长的一个小数，如果我们只想保留三位小数输出结果应该怎么办呢？
 
@@ -279,7 +279,7 @@ print("体重是:%d千克" % weight)
 
 运行结果：
 
-![](article-assets/python-basics/02-17.png)
+![输入输出 & 运算符 & 数据类型转换配图 17](article-assets/python-basics/02-17.png)
 
 这种方式会把字符串中的格式化符按照顺序替换成后面的参数。 `%d` 是格式化符，可以理解为 ：`%d` 在为后面的值占位。需要注意的是格式化符需要根据后面值的类型来写，格式化符有很多，一般常用的有 `d` 代表十进制整数，`o` 代表八进制整数， `x` 和 `X` 代表十六进制整数、 `s` 代表字符串， `f` 和 `F` 代表浮点数。
 
@@ -295,7 +295,7 @@ print("体重是:%d千克，身高是:%f米" % (weight, height))
 
  运行结果：
 
-![](article-assets/python-basics/02-18.png)
+![输入输出 & 运算符 & 数据类型转换配图 18](article-assets/python-basics/02-18.png)
 
 通过程序运行的结果我们可以看出，使用 `%f` 占位之后会把要替换的数值转换为小数点后带6位，这是 `%f` 默认的，想要小数点后保留几位小数则需要手动去调整，比如要调整为小数点后保留2位小数，则需要修改为 
 
@@ -309,7 +309,7 @@ print("体重是:%d千克，身高是:%.2f米" % (weight, height))
 
 运行结果：
 
-![](article-assets/python-basics/02-19.png)
+![输入输出 & 运算符 & 数据类型转换配图 19](article-assets/python-basics/02-19.png)
 
 ### format方式
 
@@ -368,7 +368,7 @@ print("你的BMI数值是:%.3f" % BMI)
 
 运行结果：
 
-![](article-assets/python-basics/02-20.png)
+![输入输出 & 运算符 & 数据类型转换配图 20](article-assets/python-basics/02-20.png)
 
 有的朋友可能会思考：“为什么要使用格式化输出的方式来实现呢？不可以直接把变量 BMI 的数值做保留小数位的操作吗？”
 
@@ -384,7 +384,7 @@ print("你的BMI数值是:", BMI)
 
 运行结果：
 
-![](article-assets/python-basics/02-21.png)
+![输入输出 & 运算符 & 数据类型转换配图 21](article-assets/python-basics/02-21.png)
 
 ## 小结
 

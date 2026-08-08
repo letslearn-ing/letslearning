@@ -40,21 +40,23 @@ export default function SeriesSection({ onBrowse }: Props) {
       >
         <p className="text-[13px] font-semibold tracking-[0.25em] text-[#2997ff]">系列视频</p>
         <h2 className="headline-gradient mt-3 text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
-          两个从 0 开始的系列。
+          {series.length} 个从 0 开始的系列。
         </h2>
         <p className="mt-4 max-w-2xl text-[15px] leading-relaxed t-50">
           每个系列都从第 0 期讲起，不预设任何基础。
         </p>
       </motion.div>
 
-      <div className="mt-12 grid gap-6 md:grid-cols-3">
+      <div className={`mt-12 grid gap-6 ${series.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
         {series.map((s, i) => {
-          const count = videos.filter((v) => v.series === s.id).length;
-          const views = videos.filter((v) => v.series === s.id).reduce((sum, v) => sum + v.views, 0);
+          const seriesVideos = videos.filter((video) => video.series === s.id);
+          const count = seriesVideos.length;
+          const views = seriesVideos.reduce((sum, video) => sum + video.views, 0);
           const vis = seriesVisual[s.id] ?? fallbackVisual;
           return (
             <motion.button
               key={s.id}
+              type="button"
               onClick={() => onBrowse(s.id)}
               initial={{ opacity: 0, y: 50, filter: "blur(8px)" }}
               whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -75,7 +77,7 @@ export default function SeriesSection({ onBrowse }: Props) {
                 <span className="text-[12px] font-medium t-40">
                   {count} 期 · {(views / 10000).toFixed(0)} 万播放
                 </span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full surface-1 t-70 transition-all duration-500 group-hover:bg-[#2997ff] group-hover-t">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full surface-1 t-70 transition-all duration-500 group-hover:bg-[#0878d1] group-hover:text-white">
                   <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth="2" aria-hidden>
                     <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>

@@ -12,11 +12,11 @@ Pandas是一个以 Numpy 为基础开源的 Python 库。
 
 @tab Numpy 图表
 
-![](article-assets/data-science/01-1.png)
+![Pandas配图 1](article-assets/data-science/01-1.png)
 
 @tab Pandas 图表
 
-![](article-assets/data-science/01-2.png)
+![Pandas配图 2](article-assets/data-science/01-2.png)
 
 :::
 
@@ -82,7 +82,7 @@ y
 
 运行结果：
 
-![](article-assets/data-science/01-3.png)
+![Pandas配图 3](article-assets/data-science/01-3.png)
 
 @tab 传index参数
 
@@ -102,7 +102,7 @@ y
 
 运行结果：
 
-![](article-assets/data-science/01-4.png)
+![Pandas配图 4](article-assets/data-science/01-4.png)
 
 @tab 传 dtype
 
@@ -122,7 +122,7 @@ y
 
 运行结果：
 
-![](article-assets/data-science/01-5.png)
+![Pandas配图 5](article-assets/data-science/01-5.png)
 
 @tab 通过字典创建
 
@@ -133,7 +133,7 @@ score
 
 运行结果：
 
-![](article-assets/data-science/01-6.png)
+![Pandas配图 6](article-assets/data-science/01-6.png)
 
 :::
 
@@ -163,7 +163,7 @@ print(score.index)
 
 运行结果：
 
-![](article-assets/data-science/01-7.png)
+![Pandas配图 7](article-assets/data-science/01-7.png)
 
 @tab values
 
@@ -181,7 +181,7 @@ print("------------------------------------")
 print(score.values)
 ```
 
-![](article-assets/data-science/01-8.png)
+![Pandas配图 8](article-assets/data-science/01-8.png)
 
 @tab 通过 index 获取数据
 
@@ -199,7 +199,7 @@ print("------------------------------------")
 print(score["语文"])
 ```
 
-![](article-assets/data-science/01-9.png)
+![Pandas配图 9](article-assets/data-science/01-9.png)
 
 :::
 
@@ -256,7 +256,7 @@ pd.DataFrame(data_x)
 
 运行结果：
 
-![](article-assets/data-science/01-10.png)
+![Pandas配图 10](article-assets/data-science/01-10.png)
 
 @tab 传 index 不传 columns
 
@@ -273,7 +273,7 @@ pd.DataFrame(data_x, data_index)
 
 运行结果：
 
-![](article-assets/data-science/01-11.png)
+![Pandas配图 11](article-assets/data-science/01-11.png)
 
 @tab 传 index & 传 columns
 
@@ -291,7 +291,7 @@ pd.DataFrame(data_x, data_index, data_col)
 
 运行结果：
 
-![](article-assets/data-science/01-12.png)
+![Pandas配图 12](article-assets/data-science/01-12.png)
 
 :::
 
@@ -332,7 +332,7 @@ my_data.shape
 
 运行结果：
 
-![](article-assets/data-science/01-13.png)
+![Pandas配图 13](article-assets/data-science/01-13.png)
 
 @tab axes
 
@@ -353,7 +353,7 @@ my_data.axes
 
 运行结果：
 
-![](article-assets/data-science/01-14.png)
+![Pandas配图 14](article-assets/data-science/01-14.png)
 
 @tab index
 
@@ -374,7 +374,7 @@ my_data.index
 
 运行结果：
 
-![](article-assets/data-science/01-15.png)
+![Pandas配图 15](article-assets/data-science/01-15.png)
 
 @tab columns
 
@@ -395,7 +395,7 @@ my_data.columns
 
 运行结果：
 
-![](article-assets/data-science/01-16.png)
+![Pandas配图 16](article-assets/data-science/01-16.png)
 
 @tab values
 
@@ -416,7 +416,7 @@ my_data.values
 
 运行结果：
 
-![](article-assets/data-science/01-17.png)
+![Pandas配图 17](article-assets/data-science/01-17.png)
 
 @tab T
 
@@ -437,7 +437,7 @@ my_data.T
 
 运行结果：
 
-![](article-assets/data-science/01-18.png)
+![Pandas配图 18](article-assets/data-science/01-18.png)
 
 @tab head
 
@@ -458,7 +458,7 @@ my_data.head() # 不写默认参数是 5
 
 运行结果：
 
-![](article-assets/data-science/01-19.png)
+![Pandas配图 19](article-assets/data-science/01-19.png)
 
 @tab tail
 
@@ -479,7 +479,7 @@ my_data.tail() # 不写则默认参数为 5
 
 运行结果：
 
-![](article-assets/data-science/01-20.png)
+![Pandas配图 20](article-assets/data-science/01-20.png)
 
 @tab sample
 
@@ -500,7 +500,7 @@ my_data.sample()
 
 运行结果：
 
-![](article-assets/data-science/01-21.png)
+![Pandas配图 21](article-assets/data-science/01-21.png)
 
 :::
 
@@ -534,7 +534,7 @@ my_data.set_index('语文', drop=True)
 
 运行结果：
 
-![](article-assets/data-science/01-22.png)
+![Pandas配图 22](article-assets/data-science/01-22.png)
 
 @tab 原数据(作对比)
 
@@ -553,7 +553,7 @@ my_data
 
 运行结果：
 
-![](article-assets/data-science/01-23.png)
+![Pandas配图 23](article-assets/data-science/01-23.png)
 
 :::
 
@@ -605,7 +605,7 @@ my_data.reset_index(drop=False)
 
 运行结果：
 
-![](article-assets/data-science/01-24.png)
+![Pandas配图 24](article-assets/data-science/01-24.png)
 
 @tab drop=True
 
@@ -626,7 +626,7 @@ my_data.reset_index(drop=True)
 
 运行结果：
 
-![](article-assets/data-science/01-25.png)
+![Pandas配图 25](article-assets/data-science/01-25.png)
 
 :::
 
@@ -659,7 +659,7 @@ my_data
 
 运行结果：
 
-![](article-assets/data-science/01-26.png)
+![Pandas配图 26](article-assets/data-science/01-26.png)
 
 :::
 
@@ -692,11 +692,11 @@ my_data
 
 下载完成之后（这里我使用的是 `ml-latest-small` 版本），解压之后它是一个文件夹，这里需要注意名字中包含了 `-` ，为了防止因为名称中的 `-` 出现读取问题，把名字中的 `-` 删除掉。
 
-![](article-assets/data-science/01-27.png)
+![Pandas配图 27](article-assets/data-science/01-27.png)
 
 文件夹里面包含了5个文件：
 
-![](article-assets/data-science/01-28.png)
+![Pandas配图 28](article-assets/data-science/01-28.png)
 
 以 `.csv` 结尾的是数据， `README.txt` 是 [数据使用说明](https://files.grouplens.org/datasets/movielens/ml-latest-small-README.html) 和网站上的一样。
 
@@ -730,7 +730,7 @@ my_data
 
 在开始之前，请注意要把  `mlsmall`  文件夹放在和 `Python` 文件 (`pandas.ipynb`) 同一个文件夹中：
 
-![](article-assets/data-science/01-29.png)
+![Pandas配图 29](article-assets/data-science/01-29.png)
 
 :::info 示例：读取上一小节准备的 `mlsmall` 中的 `movies.csv` 文件
 
@@ -747,7 +747,7 @@ data
 
 运行结果：
 
-![](article-assets/data-science/01-30.png)
+![Pandas配图 30](article-assets/data-science/01-30.png)
 
 :::
 
@@ -787,7 +787,7 @@ data
 
 ### 建立索引
 
-在 [设置某列位索引](#设置某列为索引) 小节中，具体介绍了函数 `set_index()` 的使用，但肯定有同学不理解为什么要设置索引，我们以当前使用的这个 `movies.csv` 为例，它的数据如下 `原数据` 展示，此时索引是 `0～9741` ，是 DataFrame 自动生成的，这个数据真正业务意义上的索引是 `'movieId'` ，在这种情况下就可以使用 `set_index()` 来修改它的索引。
+在 [设置某列为索引](#设置某列为索引) 小节中，具体介绍了函数 `set_index()` 的使用，但肯定有同学不理解为什么要设置索引，我们以当前使用的这个 `movies.csv` 为例，它的数据如下 `原数据` 展示，此时索引是 `0～9741` ，是 DataFrame 自动生成的，这个数据真正业务意义上的索引是 `'movieId'` ，在这种情况下就可以使用 `set_index()` 来修改它的索引。
 
 :::tabs
 
@@ -806,7 +806,7 @@ data
 
 运行结果：
 
-![](article-assets/data-science/01-31.png)
+![Pandas配图 31](article-assets/data-science/01-31.png)
 
 @tab 查看当前的索引
 
@@ -815,7 +815,7 @@ data
 data.index
 ```
 
-![](article-assets/data-science/01-32.png)
+![Pandas配图 32](article-assets/data-science/01-32.png)
 
 @tab 设置 'movieId' 为索引
 
@@ -824,7 +824,7 @@ data.index
 data.set_index('movieId')
 ```
 
-![](article-assets/data-science/01-33.png)
+![Pandas配图 33](article-assets/data-science/01-33.png)
 
 :::
 
@@ -838,7 +838,7 @@ data
 
 运行结果：
 
-![](article-assets/data-science/01-34.png)
+![Pandas配图 34](article-assets/data-science/01-34.png)
 
 想要修改掉原数据(`data`) ， 则需要在 `set_index()` 中添加 `inplace=True` 参数。它默认是 `inplace=False`
 
@@ -851,7 +851,7 @@ data
 
 运行结果：
 
-![](article-assets/data-science/01-35.png)
+![Pandas配图 35](article-assets/data-science/01-35.png)
 
 :::
 

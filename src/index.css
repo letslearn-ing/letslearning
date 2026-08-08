@@ -25,7 +25,7 @@ html {
 body {
   background-color: rgb(var(--ink));
   color: rgb(var(--txt) / 0.92);
-  font-family: "Inter Variable", "Noto Sans SC", system-ui, sans-serif;
+  font-family: "Inter Variable", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: "ss01", "cv11";
@@ -36,6 +36,19 @@ body {
 ::selection {
   background: rgba(41, 151, 255, 0.35);
   color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid #6ec1ff;
+  outline-offset: 3px;
+}
+
+.btn-primary {
+  background-color: #0878d1;
+  color: #fff;
+}
+.btn-primary:hover {
+  background-color: #006fca;
 }
 
 /* ---------- Liquid Glass（苹果式：透、采背景色、边缘折射） ---------- */
@@ -247,12 +260,13 @@ html.light .glass-live::after {
 .t-60 { color: rgb(var(--txt) / 0.6); }
 .t-55 { color: rgb(var(--txt) / 0.55); }
 .t-50 { color: rgb(var(--txt) / 0.5); }
-.t-45 { color: rgb(var(--txt) / 0.45); }
-.t-40 { color: rgb(var(--txt) / 0.4); }
-.t-30 { color: rgb(var(--txt) / 0.3); }
+.t-45 { color: rgb(var(--txt) / 0.55); }
+.t-40 { color: rgb(var(--txt) / 0.5); }
+.t-30 { color: rgb(var(--txt) / 0.48); }
 
 .hover-t:hover { color: rgb(var(--txt) / 1); }
 .hover-t-85:hover { color: rgb(var(--txt) / 0.85); }
+.group:hover .group-hover-t { color: rgb(var(--txt) / 1); }
 
 .surface-1 { background-color: rgb(var(--txt) / 0.07); }
 .surface-2 { background-color: rgb(var(--txt) / 0.12); }
@@ -371,6 +385,15 @@ html.light .headline-gradient {
   background-clip: text;
 }
 
+/* 浅色背景需要更高的不透明度，才能让小号辅助文字达到 WCAG AA 对比度。 */
+html.light .t-30,
+html.light .t-35,
+html.light .t-40,
+html.light .t-45,
+html.light .t-50 { color: rgb(var(--txt) / 0.62); }
+html.light .t-55 { color: rgb(var(--txt) / 0.65); }
+html.light .text-\[\#2997ff\] { color: #0068c9; }
+
 html.light ::-webkit-scrollbar-thumb {
   background: rgba(18, 20, 28, 0.18);
   border-color: rgb(var(--ink));
@@ -390,6 +413,17 @@ html.neu ::selection {
   background: rgba(77, 141, 255, 0.28);
   color: #2c3a55;
 }
+
+html.neu .t-30,
+html.neu .t-35,
+html.neu .t-40,
+html.neu .t-45,
+html.neu .t-50,
+html.neu .t-55,
+html.neu .t-60,
+html.neu .t-70,
+html.neu .t-80 { color: rgb(var(--txt) / 0.82); }
+html.neu .text-\[\#2997ff\] { color: #2357b5; }
 
 html.neu .glass,
 html.neu .glass-deep,
@@ -556,6 +590,12 @@ html.neu ::-webkit-scrollbar-thumb:hover {
   color: rgb(var(--txt) / 0.9);
   margin: 1.9em 0 0.6em;
 }
+.md-body h1,
+.md-body h2,
+.md-body h3,
+.md-body h4 {
+  scroll-margin-top: 7rem;
+}
 .md-body h4 {
   font-size: 1rem;
   font-weight: 600;
@@ -622,6 +662,18 @@ html.neu .md-body a {
   margin: 1.2em auto;
   display: block;
   box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.35);
+}
+.md-image-button {
+  display: block;
+  max-width: 100%;
+  margin: 1.2em auto;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+}
+.md-image-button .md-zoom {
+  margin: 0;
 }
 .md-body img.md-zoom {
   cursor: zoom-in;
@@ -771,7 +823,7 @@ html.neu .md-body blockquote {
 /* 激活项：macOS 风格的整行蓝色高亮（layoutId 动画元素承载背景，保证圆角裁切） */
 .docs-active-bg {
   border-radius: 10px;
-  background: linear-gradient(120deg, rgba(41, 151, 255, 0.92), rgba(53, 122, 246, 0.92));
+  background: linear-gradient(120deg, rgba(8, 120, 209, 0.96), rgba(50, 92, 194, 0.96));
   box-shadow:
     0 6px 18px -6px rgba(41, 151, 255, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
@@ -861,4 +913,18 @@ html.neu .docs-card:hover {
 }
 html.neu .docs-drawer {
   border-radius: 0 24px 24px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

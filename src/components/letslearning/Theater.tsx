@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useContent } from "../../content/ContentContext";
 import type { Video } from "../../content/types";
+import { coverSrcSet, smallCover } from "../../content/videoAssets";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -11,10 +12,12 @@ function fmtViews(n: number) {
 interface Props {
   current: Video;
   featured: Video[];
-  onSelect: (v: Video) => void;
+  active: boolean;
+  onActivate: () => void;
+  onSelect: (video: Video) => void;
 }
 
-export default function Theater({ current, featured, onSelect }: Props) {
+export default function Theater({ current, featured, active, onActivate, onSelect }: Props) {
   const { videosData } = useContent();
   const seriesName = videosData.series.find((s) => s.id === current.series)?.name ?? "";
 
@@ -43,18 +46,54 @@ export default function Theater({ current, featured, onSelect }: Props) {
         transition={{ duration: 1.2, ease: EASE, delay: 0.1 }}
         className="glass-deep glass-sheen mt-12 rounded-[32px] p-3 sm:p-4"
       >
-        <div className="player-frame aspect-video">
+        <div className="player-frame relative aspect-video">
           <AnimatePresence mode="wait">
-            <motion.iframe
-              key={current.bvid}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-              src={`https://player.bilibili.com/player.html?bvid=${current.bvid}&autoplay=0&high_quality=1&danmaku=0`}
-              allowFullScreen
-              title={current.fullTitle}
-            />
+            {active ? (
+              <motion.iframe
+                key={current.bvid}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.4, ease: "easeOut" }}
+                src={`https://player.bilibili.com/player.html?bvid=${current.bvid}&autoplay=0&high_quality=1&danmaku=0`}
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allow="fullscreen; picture-in-picture"
+                allowFullScreen
+                title={current.fullTitle}
+              />
+            ) : (
+              <motion.button
+                key={`cover-${current.bvid}`}
+                type="button"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.4, ease: "easeOut" }}
+                onClick={onActivate}
+                className="group absolute inset-0 h-full w-full overflow-hidden text-white"
+                aria-label={`播放视频：${current.fullTitle}`}
+              >
+                <img
+                  src={smallCover(current)}
+                  srcSet={coverSrcSet(current)}
+                  sizes="(max-width: 1152px) calc(100vw - 72px), 1080px"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.025]"
+                />
+                <span className="absolute inset-0 bg-black/35 transition-colors duration-500 group-hover:bg-black/25" />
+                <span className="glass absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full sm:h-20 sm:w-20">
+                  <svg viewBox="0 0 24 24" className="ml-1 h-7 w-7 fill-current sm:h-8 sm:w-8" aria-hidden>
+                    <path d="M8 5.14v13.72c0 .9.98 1.45 1.74.97l11.02-6.86a1.15 1.15 0 0 0 0-1.94L9.74 4.17A1.14 1.14 0 0 0 8 5.14z" />
+                  </svg>
+                </span>
+                <span className="absolute bottom-5 left-1/2 -translate-x-1/2 text-[13px] font-semibold drop-shadow-md">
+                  点击加载 B 站播放器
+                </span>
+              </motion.button>
+            )}
           </AnimatePresence>
         </div>
 
@@ -121,6 +160,7 @@ export default function Theater({ current, featured, onSelect }: Props) {
               return (
                 <button
                   key={v.bvid}
+                  type="button"
                   onClick={() => onSelect(v)}
                   className="group w-[260px] shrink-0 text-left sm:w-[300px]"
                 >
@@ -131,9 +171,12 @@ export default function Theater({ current, featured, onSelect }: Props) {
                     style={{ transitionTimingFunction: "cubic-bezier(0.16,1,0.3,1)" }}
                   >
                     <img
-                      src={v.cover}
+                      src={smallCover(v)}
+                      srcSet={coverSrcSet(v)}
+                      sizes="(max-width: 639px) 260px, 300px"
                       alt={v.title}
                       loading="lazy"
+                      decoding="async"
                       className="cover-img h-full w-full object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10" />

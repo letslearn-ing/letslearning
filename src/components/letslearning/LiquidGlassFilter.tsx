@@ -64,32 +64,33 @@ let cached: { key: string; uri: string } | null = null;
 
 export default function LiquidGlassFilter() {
   const [uri, setUri] = useState<string>("");
-  const [supported, setSupported] = useState(false);
 
   useEffect(() => {
-    // 仅 Chromium 系支持 backdrop-filter: url()
-    const ua = navigator.userAgent;
-    const isChromium = /Chrome\//.test(ua) && !/Edg\//.test(ua) ? true : /Chromium|Edg\//.test(ua);
-    const isSafari = /^((?!chrome|android).)*safari/i.test(ua);
-    const ok = isChromium && !isSafari;
-    setSupported(ok);
-    if (!ok) return;
+    // 延后一帧生成位移图，避免阻塞 React 首次提交；不支持时自然退化为普通玻璃。
+    const frame = requestAnimationFrame(() => {
+      const userAgent = navigator.userAgent;
+      const isChromium = /Chromium|Chrome\/|Edg\//.test(userAgent);
+      const isSafari = /^((?!chrome|android).)*safari/i.test(userAgent);
+      if (!isChromium || isSafari) return;
 
-    const key = "160x56-r28-s9";
-    if (cached?.key === key) {
-      setUri(cached.uri);
-      return;
-    }
-    try {
-      const map = buildDisplacementMap(160, 56, 28, 9);
-      cached = { key, uri: map };
-      setUri(map);
-    } catch {
-      /* 忽略，退化 */
-    }
+      const key = "160x56-r28-s9";
+      if (cached?.key === key) {
+        setUri(cached.uri);
+        return;
+      }
+      try {
+        const map = buildDisplacementMap(160, 56, 28, 9);
+        cached = { key, uri: map };
+        setUri(map);
+      } catch {
+        // Canvas 或滤镜不可用时保留普通 backdrop blur。
+      }
+    });
+
+    return () => cancelAnimationFrame(frame);
   }, []);
 
-  if (!supported || !uri) return null;
+  if (!uri) return null;
 
   return (
     <svg aria-hidden width="0" height="0" style={{ position: "absolute" }}>

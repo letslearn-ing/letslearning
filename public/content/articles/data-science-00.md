@@ -67,7 +67,7 @@ x
 
 运行结果：
 
-![](article-assets/data-science/00-1.png)
+![Numpy配图 1](article-assets/data-science/00-1.png)
 
 可以使用 type() 函数查看数据类型
 
@@ -77,7 +77,7 @@ type(x)
 
 运行结果：
 
-![](article-assets/data-science/00-2.png)
+![Numpy配图 2](article-assets/data-science/00-2.png)
 
 ### ndarray 相比 list 的优势
 
@@ -101,7 +101,7 @@ x.shape
 
 运行结果：
 
-![](article-assets/data-science/00-3.png)
+![Numpy配图 3](article-assets/data-science/00-3.png)
 
 结果显示 (4, 3) ，表示数据是 4行3列。
 
@@ -119,7 +119,7 @@ x.ndim
 
 运行结果：
 
-![](article-assets/data-science/00-4.png)
+![Numpy配图 4](article-assets/data-science/00-4.png)
 
 结果显示 2 ，表示这是一个二维数组。
 
@@ -137,7 +137,7 @@ x.size
 
 运行结果：
 
-![](article-assets/data-science/00-5.png)
+![Numpy配图 5](article-assets/data-science/00-5.png)
 
 结果显示 12 ，代表数组中包含了12个元素，对应前面的 `4行3列` ，`4x3`  可以计算出元素数量
 
@@ -154,7 +154,7 @@ x.dtype
 
 运行结果：
 
-![](article-assets/data-science/00-6.png)
+![Numpy配图 6](article-assets/data-science/00-6.png)
 
 结果显示 int64 ，代表数组中元素是 int64 类型， int64 类型占用 8 个字节
 
@@ -172,7 +172,7 @@ x.itemsize
 
 运行结果：
 
-![](article-assets/data-science/00-7.png)
+![Numpy配图 7](article-assets/data-science/00-7.png)
 
 ### ndarray 数据类型
 
@@ -221,7 +221,7 @@ x
 
 运行结果：
 
-![](article-assets/data-science/00-8.png)
+![Numpy配图 8](article-assets/data-science/00-8.png)
 
 可以从运行结果中看到数组中的数字后面多了一个点，证明他们是浮点数。
 
@@ -234,7 +234,7 @@ y
 
 运行结果：
 
-![](article-assets/data-science/00-9.png)
+![Numpy配图 9](article-assets/data-science/00-9.png)
 
 运行结果中有 `dtype='|S4'` 它是指在数组中有一个字符串是四个元素的。
 
@@ -257,7 +257,7 @@ ones
 
 运行结果：
 
-![](article-assets/data-science/00-10.png)
+![Numpy配图 10](article-assets/data-science/00-10.png)
 
 从运行结果可以看到：如果不设置 `dtype` ，默认是 `float64` 。
 
@@ -268,7 +268,7 @@ ones2 = np.ones([3, 4], dtype=np.int64)
 ones2
 ```
 
-![](article-assets/data-science/00-11.png)
+![Numpy配图 11](article-assets/data-science/00-11.png)
 
 这里设置了 `dtype` ，可以看到生成的数组元素为 1 。
 
@@ -285,7 +285,7 @@ zeros
 
 运行结果：
 
-![](article-assets/data-science/00-12.png)
+![Numpy配图 12](article-assets/data-science/00-12.png)
 
 示例2：
 
@@ -296,7 +296,7 @@ zeros2
 
 运行结果：
 
-![](article-assets/data-science/00-13.png)
+![Numpy配图 13](article-assets/data-science/00-13.png)
 
 ### np.asarray(array, dtype)
 
@@ -316,7 +316,7 @@ x1
 
 运行结果：
 
-![](article-assets/data-science/00-14.png)
+![Numpy配图 14](article-assets/data-science/00-14.png)
 
 示例2：
 
@@ -328,7 +328,7 @@ x2
 
 运行结果：
 
-![](article-assets/data-science/00-15.png)
+![Numpy配图 15](article-assets/data-science/00-15.png)
 
 这俩个 numpy 的方法生成的数据看上去没有任何区别。
 
@@ -341,7 +341,7 @@ x
 
 运行结果：
 
-![](article-assets/data-science/00-16.png)
+![Numpy配图 16](article-assets/data-science/00-16.png)
 
 从结果看到，`x` 中的 `第0列0行` 的元素修改为 `10` 后，`x` 中的数据修改了，使用 `array()` 创建的 `x1` 中的数据没有变化，但是使用 `asarray()` 创建的 `x2` 中的数据跟着修改了。这说明 `array()` 利用原有数组创建新的数组时是深拷贝，而 `asarray()` 利用原有数组创建新的数组时是浅拷贝。
 
@@ -362,7 +362,7 @@ arr
 
 运行结果：
 
-![](article-assets/data-science/00-17.png)
+![Numpy配图 17](article-assets/data-science/00-17.png)
 
 结果显示可以看到生成了 21 个数据，范围是 0 到 100 之间的等差数列。
 
@@ -384,7 +384,7 @@ arr
 
 运行结果：
 
-![](article-assets/data-science/00-18.png)
+![Numpy配图 18](article-assets/data-science/00-18.png)
 
 从结果可以看到，生成的数组中不包含 `stop` 值，步长为 5。
 
@@ -406,7 +406,7 @@ arr
 
 运行结果：
 
-![](article-assets/data-science/00-19.png)
+![Numpy配图 19](article-assets/data-science/00-19.png)
 
 这里需要**注意**， `start` 和 `stop` 分别是 `10` 的次方数。 示例代码中实际上在 100 到 1000 之间生成一个等比数列。
 
@@ -443,7 +443,7 @@ $$
 
 μ 决定了正态分布图形的位置，标准差 σ 决定定了分布的幅度，μ = 0，σ = 1 时称为标准正态分布。
 
-![](article-assets/data-science/00-20.svg)
+![Numpy配图 20](article-assets/data-science/00-20.svg)
 
 ::: tip 小提示：
 
@@ -478,7 +478,7 @@ x
 
 运行结果：
 
-![](article-assets/data-science/00-21.png)
+![Numpy配图 21](article-assets/data-science/00-21.png)
 
 生成三行四列的正态分布的随机数据。
 
@@ -509,7 +509,7 @@ x
 
 运行结果：
 
-![](article-assets/data-science/00-22.png)
+![Numpy配图 22](article-assets/data-science/00-22.png)
 
 ## 数组操作
 
@@ -542,7 +542,7 @@ print(x[2, 1:3]) # 注意切片包含 : 前面的索引 不包含 : 后面的索
 
 运行结果：
 
-![](article-assets/data-science/00-23.png)
+![Numpy配图 23](article-assets/data-science/00-23.png)
 
 ### ndarray.reshape(shape, order)
 
@@ -564,7 +564,7 @@ print(y)
 
 运行结果：
 
-![](article-assets/data-science/00-24.png)
+![Numpy配图 24](article-assets/data-science/00-24.png)
 
 ::: tip 注意
 
@@ -591,7 +591,7 @@ print(y)
 
 运行结果：
 
-![](article-assets/data-science/00-25.png)
+![Numpy配图 25](article-assets/data-science/00-25.png)
 
 :::
 
@@ -609,7 +609,7 @@ x
 
 运行结果：
 
-![](article-assets/data-science/00-26.png)
+![Numpy配图 26](article-assets/data-science/00-26.png)
 
 ::: tip reshape 和 resize 的区别
 
@@ -639,7 +639,7 @@ y
 
 运行结果：
 
-![](article-assets/data-science/00-27.png)
+![Numpy配图 27](article-assets/data-science/00-27.png)
 
 ::: details 提示
 
@@ -670,7 +670,7 @@ print(y, y.dtype)
 
 运行结果：
 
-![](article-assets/data-science/00-28.png)
+![Numpy配图 28](article-assets/data-science/00-28.png)
 
 ## 数组运算
 
@@ -694,7 +694,7 @@ arr
 
 运行结果：
 
-![](article-assets/data-science/00-29.png)
+![Numpy配图 29](article-assets/data-science/00-29.png)
 
 ### np.all()
 
@@ -714,7 +714,7 @@ np.all(score>60)
 
 运行结果：
 
-![](article-assets/data-science/00-30.png)
+![Numpy配图 30](article-assets/data-science/00-30.png)
 
 ::: details 它和直接使用数据判断的区别
 
@@ -735,7 +735,7 @@ score > 60
 
 运行结果：
 
-![](article-assets/data-science/00-31.png)
+![Numpy配图 31](article-assets/data-science/00-31.png)
 
 :::
 
@@ -759,7 +759,7 @@ print(res)
 
 运行结果：
 
-![](article-assets/data-science/00-32.png)
+![Numpy配图 32](article-assets/data-science/00-32.png)
 
 ::: tip 注意 all() 和 any() 的区别
 
@@ -787,7 +787,7 @@ np.where(score>60, 1, 0)
 
 运行结果：
 
-![](article-assets/data-science/00-33.png)
+![Numpy配图 33](article-assets/data-science/00-33.png)
 
 ### np.logical_and()
 
@@ -807,7 +807,7 @@ np.where(np.logical_and(score>60, score<80), 1, 0)
 
 运行结果：
 
-![](article-assets/data-science/00-34.png)
+![Numpy配图 34](article-assets/data-science/00-34.png)
 
 ### np.logical_or()
 
@@ -876,7 +876,7 @@ s_var = np.var(salary, axis=1)
 print(s_var)
 ```
 
-![](article-assets/data-science/00-35.png)
+![Numpy配图 35](article-assets/data-science/00-35.png)
 
 ## 数组间运算
 
@@ -895,7 +895,7 @@ print(arr2)
 
 运行结果：
 
-![](article-assets/data-science/00-36.png)
+![Numpy配图 36](article-assets/data-science/00-36.png)
 
 ### 数组之间运算
 
@@ -911,11 +911,11 @@ arr1 + arr2
 
 运行结果：
 
-![](article-assets/data-science/00-37.png)
+![Numpy配图 37](article-assets/data-science/00-37.png)
 
 计算规则：
 
-![](article-assets/data-science/00-38.png)
+![Numpy配图 38](article-assets/data-science/00-38.png)
 
 ::: tip 广播机制
 
@@ -942,11 +942,11 @@ arr1 + arr2
 
 运行结果：
 
-![](article-assets/data-science/00-39.png)
+![Numpy配图 39](article-assets/data-science/00-39.png)
 
 扩展图示：
 
-![](article-assets/data-science/00-40.png)
+![Numpy配图 40](article-assets/data-science/00-40.png)
 
 ## 矩阵和向量
 
@@ -1196,7 +1196,7 @@ np.dot(x1, x2)
 
 运行结果：
 
-![](article-assets/data-science/00-41.png)
+![Numpy配图 41](article-assets/data-science/00-41.png)
 
 #### 案例答案
 
@@ -1215,6 +1215,6 @@ np.dot(x1, x2)
 
 运行结果：
 
-![](article-assets/data-science/00-42.png)
+![Numpy配图 42](article-assets/data-science/00-42.png)
 
 :::

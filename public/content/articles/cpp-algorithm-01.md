@@ -247,7 +247,7 @@ int main()
 
 这也就自然造成了，求解的项数越多执行效率越低。
 
-![](article-assets/cpp-algorithm/01-1.png)
+![递归函数(2) & 递推算法配图 1](article-assets/cpp-algorithm/01-1.png)
 
 那么如何解决这个问题呢？
 
@@ -470,7 +470,7 @@ int main()
 >
 > 输出：一个整数，表示这堆小块儿的总量。
 
-![](article-assets/cpp-algorithm/01-2.png)
+![递归函数(2) & 递推算法配图 2](article-assets/cpp-algorithm/01-2.png)
 
 可以先找一找规律
 

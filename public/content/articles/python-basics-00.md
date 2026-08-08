@@ -24,7 +24,7 @@ print("hello, world")
 
 `Windows` 系统中可以使用 `记事本` 软件，编写这段代码，然后将它保存下来。如果是在 `Mac` 系统中则默认它的文件后缀名是 `.rtf` ，如果你看不到文件后缀名则可以找到访达中的设置把 `显示所有文件扩展名` 勾选上，
 
-![](article-assets/python-basics/00-1.png)
+![环境搭建 & 基础知识配图 1](article-assets/python-basics/00-1.png)
 
 如果你使用的是 `Windows` 系统，则记事本默认的文件后缀名是 `.txt` ，无论是哪个系统，我们想要打开这个编写的文件，那么大概还是会用 `文本编辑` 软件来打开它。
 
@@ -42,13 +42,13 @@ print("hello, world")
 
 安装好 `Python` 之后，Windows 系统的朋友打开搜索框，搜索 `powershell` 打开它，MacOS 的朋友在启动台搜索框中搜索 `终端` 打开它。为了方便称呼，无论是 `Windows系统` 还是 `MacOS` 未来我们统一称这个黑窗口为 `Terminal` 或 `终端`，在窗口中输入 `python`，然后回车，会出现这样的界面即表示 `Python` 安装成功啦。
 
-![](article-assets/python-basics/00-2.png)
+![环境搭建 & 基础知识配图 2](article-assets/python-basics/00-2.png)
 
 这个界面中显示了 `Python 3.9.6` ，其中第一个数字3是 `Python` 的大版本号，第二个数字是中版本号，最后一个是小版本号，此时大家下载的版本和我这里展示的版本可能并不一致，这是没有关系，基础阶段学习我们只需要关注大版本号是否为3就可以了，未来需要使用到不同版本的 `Python` 时，我们可以使用 `Pyenv` 来安装多个版本的 `Python` 。
 
 这个带有三个大于号的界面是 `Python` 的交互式界面，所谓的交互式界面就像是我们交流时的对话一样，我说一句你说一句，比如我们在这里输入 `1+1` 然后回车，它就会给我们回复一个数字 `2` 。这就是交互界面。
 
-![](article-assets/python-basics/00-3.png)
+![环境搭建 & 基础知识配图 3](article-assets/python-basics/00-3.png)
 
 ## 安装代码编辑器
 
@@ -56,27 +56,27 @@ print("hello, world")
 
 安装完成打开 `VS Code` ，界面可能是英文的，如果想要把界面改为中文，则可以点击左侧扩展位置再在搜索框中搜索 `Chinese` 安装这个插件之后重启软件即可。
 
-![](article-assets/python-basics/00-4.png)
+![环境搭建 & 基础知识配图 4](article-assets/python-basics/00-4.png)
 
-![](article-assets/python-basics/00-5.png)
+![环境搭建 & 基础知识配图 5](article-assets/python-basics/00-5.png)
 
 ## 尝试编写代码
 
 接下来我们来编写之前的这段代码，首先为了方便管理代码，可以在任意位置创建一个文件夹专门用来存储我们编写的 `Python` 代码，比如我这里专门创建了一个名为 `LearnPython` 的文件夹。
 
-![](article-assets/python-basics/00-6.png)
+![环境搭建 & 基础知识配图 6](article-assets/python-basics/00-6.png)
 
 回到 `VSCode` 中，从 `菜单栏` 中的 `文件` 下找到 `打开文件夹` 然后在弹出框中找到刚才创建的 `LearnPython` 文件夹，选择这个文件夹打开。
 
-![](article-assets/python-basics/00-7.png)
+![环境搭建 & 基础知识配图 7](article-assets/python-basics/00-7.png)
 
-![](article-assets/python-basics/00-8.png)
+![环境搭建 & 基础知识配图 8](article-assets/python-basics/00-8.png)
 
 点击文件夹名称旁边的第一个新建文件按钮图标，取名为 `hello.py` 。
 
-![](article-assets/python-basics/00-9.png)
+![环境搭建 & 基础知识配图 9](article-assets/python-basics/00-9.png)
 
-![](article-assets/python-basics/00-10.png)
+![环境搭建 & 基础知识配图 10](article-assets/python-basics/00-10.png)
 
 然后在这个文件中编写代码:
 
@@ -88,13 +88,13 @@ print("hello world")
 
 就可以在编辑器代码区的下方看到运行结果了。
 
-![](article-assets/python-basics/00-11.png)
+![环境搭建 & 基础知识配图 11](article-assets/python-basics/00-11.png)
 
 ## print()作用和字符串
 
 这段代码运行之后在终端打印出了 `hello world` 文字。可以尝试修改代码中双引号里的内容再次运行程序查看结果，比如修改为 `"hello Python"` ，再运行程序。
 
-![](article-assets/python-basics/00-12.png)
+![环境搭建 & 基础知识配图 12](article-assets/python-basics/00-12.png)
 
 会发现修改双引号中的内容为什么，运行程序就会显示出什么。这就是 `print()` 的作用，print 英文单词本身的意思是 `打印` 。这里 `print()` 的作用就是把括号中的内容打印到终端。有的朋友可能会问，刚才的代码中的 `print()` 中的文字还有一对双引号，为什么没有打印到终端呢？这是因为在 `Python` 中这种被一对英文引号包裹的数据被称为字符串，这对英文引号可以认为是字符串的一种标志，如果想要在终端显示出引号，则需要再写一对引号，但是注意不能在双引号里面再次使用双引号，可以使用单引号，比如这样
 
@@ -102,7 +102,7 @@ print("hello world")
 print("'hello Python'")
 ```
 
-![](article-assets/python-basics/00-13.png)
+![环境搭建 & 基础知识配图 13](article-assets/python-basics/00-13.png)
 
   
 
@@ -114,7 +114,7 @@ print("'hello Python'")
 print('"hello Python"')
 ```
 
-![](article-assets/python-basics/00-14.png)
+![环境搭建 & 基础知识配图 14](article-assets/python-basics/00-14.png)
 
 运行结果就是这样带有双引号的了。关于字符串的内容未来会再单独详细说明。
 
@@ -128,7 +128,7 @@ print(123)
 
 运行结果：
 
-![](article-assets/python-basics/00-15.png)
+![环境搭建 & 基础知识配图 15](article-assets/python-basics/00-15.png)
 
 果然可以打印出数字。
 
@@ -149,7 +149,7 @@ print("hello world")
 print("hello world")print("hello world")
 ```
 
-![](article-assets/python-basics/00-16.png)
+![环境搭建 & 基础知识配图 16](article-assets/python-basics/00-16.png)
 
 ## Python的报错提示
 
@@ -161,7 +161,7 @@ print("hello world")print("hello world")
 
 这是 Python 官方代码中的注释：
 
-![](article-assets/python-basics/00-17.png)
+![环境搭建 & 基础知识配图 17](article-assets/python-basics/00-17.png)
 
 `Python` 的注释分为两种，单行注释和多行注释，单行注释使用 `#` 号，在 `#` 之后的内容不会被 `Python` 解释器执行。多行注释使用一对 `三引号`，在这对 三引号 中间的内容不会被解释器执行。
 
@@ -209,13 +209,13 @@ print("""
 
 运行结果
 
-![](article-assets/python-basics/00-18.png)
+![环境搭建 & 基础知识配图 18](article-assets/python-basics/00-18.png)
 
 ，所以三引号不仅可以用作多行注释，也可以用作字符串的符号。
 
 在很多网站的网页中都隐藏着一些“彩蛋”信息，比如知乎，在知乎的网页中点击鼠标右键，选择检查，这个界面叫浏览器控制台，在这里找到 `Console` ，点击它即可看到这样的一幅使用字符构成的图案，可以把这个图案复制下来，然后粘贴到字符串的三引号中。
 
-![](article-assets/python-basics/00-19.png)
+![环境搭建 & 基础知识配图 19](article-assets/python-basics/00-19.png)
 
 ```python
 print("""

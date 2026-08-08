@@ -1,24 +1,18 @@
-import path from "path"
-import react from "@vitejs/plugin-react"
-import { defineConfig } from "vite"
+import path from "node:path";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
 
-// kimi-plugin-inspect-react 是本地开发辅助（注入 code-path 源码定位），
-// CI/生产环境可能装不上，故做成可选：装了才启用，不装也能正常构建。
-let inspectAttr: (() => any) | null = null;
-try {
-  // @ts-ignore 可选依赖，类型可能不存在
-  const mod = await import("kimi-plugin-inspect-react");
-  inspectAttr = mod.inspectAttr;
-} catch {
-  inspectAttr = null;
-}
-
-// https://vite.dev/config/
 export default defineConfig({
-  base: './',
-  plugins: [...(inspectAttr ? [inspectAttr()] : []), react()],
+  // 站点使用自定义域名 letslearn.ing，所有构建资源都从域名根路径加载。
+  // 固定根路径可以避免把未知路由误判成 GitHub 仓库名前缀。
+  base: "/",
+  plugins: [react()],
   server: {
     port: 3000,
+  },
+  build: {
+    // 项目本身是公开源码；保留 source map 便于线上错误定位并通过产物完整性检查。
+    sourcemap: true,
   },
   resolve: {
     alias: {

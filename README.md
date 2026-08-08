@@ -1,73 +1,93 @@
-# React + TypeScript + Vite
+# LetsLearning 网站
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+LetsLearning 的视频与文章聚合站，线上地址：<https://letslearn.ing>。
 
-Currently, two official plugins are available:
+## 功能
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- B 站视频系列、精选推荐和站内播放器
+- Markdown 文章、分类目录、上一篇/下一篇与图片放大
+- 视频标题、文章元数据及文章正文全文搜索
+- 深色、浅色和新拟态三套主题
+- 桌面与移动端响应式布局
+- 文章独立 SEO、Open Graph、JSON-LD、sitemap 和 robots
+- GitHub Pages 自动构建与发布
+- B 站视频数据/封面同步和不蒜子访问统计
 
-## React Compiler
+## 技术栈
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19 + TypeScript
+- Vite 7
+- Tailwind CSS 3
+- Framer Motion
+- React Markdown + GFM
+- React Router
 
-## Expanding the ESLint configuration
+## 本地开发
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+需要 Node.js **22.22 或更高版本**。
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+默认地址为 <http://localhost:3000>。
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 质量检查
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+# 内容文件、图片、内链和数据一致性
+npm run validate-content
+
+# TypeScript/React/无障碍规则
+npm run lint
+
+# Node 内置测试
+npm test
+
+# 完整执行 lint、测试和生产构建
+npm run check
 ```
+
+生产构建：
+
+```bash
+npm run build
+npm run preview
+```
+
+构建过程会：
+
+1. 校验全部内容数据和资源引用；
+2. 执行 TypeScript 与 Vite 构建；
+3. 为文章目录及每篇文章生成可直达的静态 HTML；
+4. 生成 `404.html`、`robots.txt`、`sitemap.xml` 和 JSON-LD；
+5. 验证构建产物中的路由、元数据和资源路径。
+
+## 目录
+
+```text
+src/
+├── components/letslearning/  站点组件
+├── content/                  内容类型、加载器与 Context
+├── hooks/                    交互 Hook
+└── pages/                    首页、文章页与 404
+public/
+├── content/                  视频 JSON、文章索引和 Markdown
+├── covers/                   1280px 本地视频封面
+├── covers-small/             640px 响应式小封面
+└── article-assets/           正文图片
+scripts/
+├── sync-videos.mjs           同步 B 站数据与优化封面
+├── validate-content.mjs      内容一致性检查
+├── postbuild.mjs             生成静态入口和 SEO 文件
+└── verify-build.mjs          构建产物验证
+```
+
+内容维护方法见 [`内容更新指南.md`](./内容更新指南.md)。
+
+## 部署
+
+推送到 `main` 分支后，`.github/workflows/deploy.yml` 会依次执行依赖安装、lint、测试、构建验证和 GitHub Pages 发布。
+
+站点使用自定义域名 `letslearn.ing`，构建资源固定从域名根路径加载。若要改成 GitHub Pages 仓库子路径部署，需要同步调整 Vite base、路由和静态入口生成逻辑。

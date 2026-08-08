@@ -12,7 +12,7 @@
       "category": "Python 基础",
       "order": 0,
       "title": "环境搭建 & 基础知识",
-      "excerpt": "大家好，欢迎来到《从0开始的Python基础课》第0期，",
+      "excerpt": "从 Python 的历史与开发环境开始，认识解释器、终端和第一段程序。",
       "minutes": 9,
       "file": "python-basics-00.md"
     },
@@ -21,7 +21,7 @@
       "category": "Python 基础",
       "order": 1,
       "title": "变量 & 基础数据类型",
-      "excerpt": "我们都知道计算机中有一个必不可少的硬件——内存，程序在运行时的数据都需要先从外存(硬盘)加载到内存中才可以正确运行。假设计算机是一个国家，操作系统就是国务院，内存就像是这个国家的土",
+      "excerpt": "理解变量与内存的关系，学习整数、浮点数、字符串等基础数据类型。",
       "minutes": 10,
       "file": "python-basics-01.md"
     },
@@ -30,7 +30,7 @@
       "category": "Python 基础",
       "order": 2,
       "title": "输入输出 & 运算符 & 数据类型转换",
-      "excerpt": "BMI 是国际上常用的衡量人体胖瘦程度以及是否健康的一个标准，简称体质指数，它的通用计算公式为",
+      "excerpt": "通过 BMI 案例学习输入输出、常用运算符和数据类型转换。",
       "minutes": 11,
       "file": "python-basics-02.md"
     },
@@ -39,7 +39,7 @@
       "category": "Python 基础",
       "order": 3,
       "title": "分支结构 & 比较运算 & 逻辑运算",
-      "excerpt": "这是非常简单的串联电路，如果关上开关，则灯泡亮。",
+      "excerpt": "从生活中的开关逻辑出发，学习 if 分支、比较运算与逻辑运算。",
       "minutes": 10,
       "file": "python-basics-03.md"
     },
@@ -48,7 +48,7 @@
       "category": "数据科学",
       "order": 0,
       "title": "Numpy",
-      "excerpt": "Numpy  是一个开源的科学计算库，用于处理多维数组。其可以处理常见的数组和矩阵。其最大的优势是比 Python 原生处理这些数据的速度更快。",
+      "excerpt": "认识 NumPy 多维数组，学习数组创建、索引、运算、统计与常用处理方法。",
       "minutes": 24,
       "file": "data-science-00.md"
     },
@@ -57,7 +57,7 @@
       "category": "数据科学",
       "order": 1,
       "title": "Pandas",
-      "excerpt": "Pandas是一个以 Numpy 为基础开源的 Python 库。",
+      "excerpt": "学习 Pandas 的 Series、DataFrame、索引、数据清洗与常用分析操作。",
       "minutes": 12,
       "file": "data-science-01.md"
     },
@@ -102,7 +102,7 @@
       "category": "英语词汇",
       "order": 0,
       "title": "GSL 词汇",
-      "excerpt": "art. 这; 那",
+      "excerpt": "按词性整理 GSL 高频基础词汇及常见中文释义。",
       "minutes": 21,
       "file": "english-vocab-00.md"
     },
@@ -129,7 +129,7 @@
       "category": "英语词汇",
       "order": 3,
       "title": "雅思阅读词汇",
-      "excerpt": "待更新...",
+      "excerpt": "按学习日整理雅思阅读中的常见动词、名词与形容词。",
       "minutes": 3,
       "file": "english-vocab-03.md"
     },

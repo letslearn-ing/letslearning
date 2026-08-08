@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { motion } from "framer-motion";
 import DocsLayout from "../components/letslearning/DocsLayout";
+import Seo from "../components/letslearning/Seo";
 import { useContent } from "../content/ContentContext";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -27,6 +28,11 @@ export default function ArticlesPage() {
 
   return (
     <DocsLayout>
+      <Seo
+        title="文章与学习笔记"
+        description="LetsLearning 的配套文字教程与学习笔记，涵盖 Python、数据科学、C++ 与英语词汇。"
+        path="/articles/"
+      />
       <motion.div
         initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
         animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -44,7 +50,8 @@ export default function ArticlesPage() {
       <div className="mt-12 flex flex-col gap-12">
         {categories.map((cat, ci) => {
           const items = articles.filter((a) => a.category === cat);
-          const tint = categoryTint[cat];
+          const tint = categoryTint[cat] ?? "#5ac8fa";
+          const glyph = categoryGlyph[cat] ?? cat.trim().slice(0, 2);
           return (
             <motion.section
               key={cat}
@@ -57,7 +64,7 @@ export default function ArticlesPage() {
                   className="flex h-8 w-8 items-center justify-center rounded-lg text-[11px] font-bold"
                   style={{ background: `${tint}22`, color: tint }}
                 >
-                  {categoryGlyph[cat]}
+                  {glyph}
                 </span>
                 <h2 className="text-[19px] font-semibold tracking-tight t-90">{cat}</h2>
                 <span className="t-35 text-[12px] font-medium">{items.length} 篇</span>

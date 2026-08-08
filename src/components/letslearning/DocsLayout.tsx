@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { useContent } from "../../content/ContentContext";
 import { useSpecular } from "../../hooks/useSpecular";
+import { useDialog } from "../../hooks/useDialog";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -29,13 +30,22 @@ interface DocsLayoutProps {
 }
 
 export default function DocsLayout({ activeSlug, children }: DocsLayoutProps) {
-  const location = useLocation();
-  const [openCats, setOpenCats] = useState<Record<string, boolean>>({});
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const listRef = useRef<HTMLDivElement>(null);
-  const sidebarRef = useSpecular<HTMLElement>();
   const { articlesData } = useContent();
   const { categories, articles } = articlesData;
+  const [openCats, setOpenCats] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(categories.map((category) => [category, true]))
+  );
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const sidebarRef = useSpecular<HTMLElement>();
+  const closeMobileNav = useCallback(() => setMobileNavOpen(false), []);
+
+  useDialog({
+    open: mobileNavOpen,
+    onClose: closeMobileNav,
+    containerRef: drawerRef,
+  });
 
   // 按分类分组，保持 categories 的顺序
   const grouped = useMemo(
@@ -47,25 +57,13 @@ export default function DocsLayout({ activeSlug, children }: DocsLayoutProps) {
     [categories, articles]
   );
 
-  // 展开包含当前文章的分类
-  useEffect(() => {
-    if (!activeSlug) {
-      setOpenCats(Object.fromEntries(categories.map((c) => [c, true])));
-      return;
-    }
-    const art = articles.find((a) => a.slug === activeSlug);
-    if (art) setOpenCats((prev) => ({ ...prev, [art.category]: true }));
-  }, [activeSlug, categories, articles]);
-
   // 将激活项滚动进可视区
   useEffect(() => {
     if (!activeSlug || !listRef.current) return;
-    const el = listRef.current.querySelector<HTMLElement>(`[data-slug="${activeSlug}"]`);
-    el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const element = listRef.current.querySelector<HTMLElement>(`[data-slug="${activeSlug}"]`);
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    element?.scrollIntoView({ block: "nearest", behavior });
   }, [activeSlug]);
-
-  // 路由变化时收起移动端抽屉
-  useEffect(() => setMobileNavOpen(false), [location.pathname]);
 
   const toggleCat = (cat: string) =>
     setOpenCats((prev) => ({ ...prev, [cat]: !prev[cat] }));
@@ -73,12 +71,14 @@ export default function DocsLayout({ activeSlug, children }: DocsLayoutProps) {
   const tree = (onNavigate?: () => void) => (
     <div className="flex flex-col gap-1">
       {grouped.map(({ cat, items }) => {
-        const open = openCats[cat] ?? false;
-        const tint = categoryTint[cat];
+        const open = openCats[cat] ?? true;
+        const tint = categoryTint[cat] ?? "#5ac8fa";
+        const glyph = categoryGlyph[cat] ?? cat.trim().slice(0, 2);
         return (
           <div key={cat}>
             {/* 分类分组头（Xcode 分组行） */}
             <button
+              type="button"
               onClick={() => toggleCat(cat)}
               className="docs-group hover-surface-1 flex w-full items-center gap-2 rounded-lg px-2.5 py-[7px] text-left"
               aria-expanded={open}
@@ -97,7 +97,7 @@ export default function DocsLayout({ activeSlug, children }: DocsLayoutProps) {
                 className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] text-[9px] font-bold"
                 style={{ background: `${tint}26`, color: tint }}
               >
-                {categoryGlyph[cat]}
+                {glyph}
               </span>
               <span className="t-70 truncate text-[13px] font-medium">{cat}</span>
               <span className="t-30 ml-auto text-[11px] font-medium tabular-nums">{items.length}</span>
@@ -180,6 +180,7 @@ export default function DocsLayout({ activeSlug, children }: DocsLayoutProps) {
           {/* 移动端/平板 目录开关（1024px 以下显示） */}
           <div className="docs-mobilebar sticky top-[72px] z-30 flex items-center gap-2 px-3 py-2.5 sm:top-20 sm:px-4 lg:hidden">
             <button
+              type="button"
               onClick={() => setMobileNavOpen(true)}
               className="glass-chip flex h-9 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium t-80"
             >
@@ -208,10 +209,11 @@ export default function DocsLayout({ activeSlug, children }: DocsLayoutProps) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
             className="fixed inset-0 z-[60] lg:hidden"
-            onClick={() => setMobileNavOpen(false)}
+            onClick={closeMobileNav}
           >
             <div
               className="absolute inset-0"
+              aria-hidden="true"
               style={{
                 background: "rgb(var(--ink) / 0.6)",
                 backdropFilter: "blur(14px)",
@@ -219,17 +221,23 @@ export default function DocsLayout({ activeSlug, children }: DocsLayoutProps) {
               }}
             />
             <motion.div
+              ref={drawerRef}
               initial={{ x: -300, opacity: 0.6 }}
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: -300, opacity: 0.6 }}
               transition={{ duration: 0.55, ease: EASE }}
               className="glass-deep docs-drawer absolute inset-y-0 left-0 flex w-[290px] flex-col rounded-r-[24px]"
-              onClick={(e) => e.stopPropagation()}
+              onClick={(event) => event.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-label="文档目录"
+              tabIndex={-1}
             >
               <div className="docs-sidebar-head flex h-14 shrink-0 items-center justify-between px-5">
                 <span className="t-40 text-[11px] font-semibold tracking-[0.14em]">文档目录</span>
                 <button
-                  onClick={() => setMobileNavOpen(false)}
+                  type="button"
+                  onClick={closeMobileNav}
                   className="t-50 hover-t flex h-8 w-8 items-center justify-center rounded-full transition-colors"
                   aria-label="关闭目录"
                 >
@@ -239,7 +247,7 @@ export default function DocsLayout({ activeSlug, children }: DocsLayoutProps) {
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto px-3 pb-8 pt-1">
-                {tree(() => setMobileNavOpen(false))}
+                {tree(closeMobileNav)}
               </div>
             </motion.div>
           </motion.div>

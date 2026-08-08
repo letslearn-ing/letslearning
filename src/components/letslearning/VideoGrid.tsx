@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useContent } from "../../content/ContentContext";
 import type { Video } from "../../content/types";
+import { CARD_COVER_SIZES, coverSrcSet, smallCover } from "../../content/videoAssets";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -32,16 +33,11 @@ export default function VideoGrid({ filter, onFilter, onSelect }: Props) {
     [filter, videos]
   );
 
-  // 每个系列期数最大的一期 → “最新”徽标
+  // 同一系列在 JSON 中最后出现的视频视为最新；同步脚本会把新视频追加到末尾。
   const latestBvids = useMemo(() => {
-    const bySeries = new Map<string, { bvid: string; ep: number }>();
-    for (const v of videos) {
-      const m = v.episode.match(/(\d+)/);
-      const ep = m ? parseInt(m[1], 10) : 0;
-      const cur = bySeries.get(v.series);
-      if (!cur || ep > cur.ep) bySeries.set(v.series, { bvid: v.bvid, ep });
-    }
-    return new Set([...bySeries.values()].map((x) => x.bvid));
+    const latestBySeries = new Map<string, string>();
+    for (const video of videos) latestBySeries.set(video.series, video.bvid);
+    return new Set(latestBySeries.values());
   }, [videos]);
 
   return (
@@ -67,6 +63,7 @@ export default function VideoGrid({ filter, onFilter, onSelect }: Props) {
             return (
               <button
                 key={t.id}
+                type="button"
                 onClick={() => onFilter(t.id)}
                 className={`relative rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-500 ${
                   active ? "t-100" : "t-50 hover-t-85"
@@ -98,12 +95,24 @@ export default function VideoGrid({ filter, onFilter, onSelect }: Props) {
               transition={{ duration: 0.7, ease: EASE, delay: Math.min(i * 0.04, 0.4) }}
               className="group cursor-pointer"
               onClick={() => onSelect(v)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  onSelect(v);
+                }
+              }}
+              role="button"
+              tabIndex={0}
             >
+              <span className="sr-only">播放视频：</span>
               <div className="glass relative aspect-video overflow-hidden rounded-3xl">
                 <img
-                  src={v.cover}
+                  src={smallCover(v)}
+                  srcSet={coverSrcSet(v)}
+                  sizes={CARD_COVER_SIZES}
                   alt={v.title}
                   loading="lazy"
+                  decoding="async"
                   className="cover-img h-full w-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10" />
@@ -111,7 +120,7 @@ export default function VideoGrid({ filter, onFilter, onSelect }: Props) {
                   {v.episode}
                 </span>
                 {latestBvids.has(v.bvid) && (
-                  <span className="absolute right-3 top-3 flex items-center gap-1 rounded-md bg-gradient-to-r from-[#2997ff] to-[#7d7aff] px-2 py-0.5 text-[10.5px] font-semibold text-white shadow-[0_4px_14px_-2px_rgba(41,151,255,0.6)]">
+                  <span className="absolute right-3 top-3 flex items-center gap-1 rounded-md bg-gradient-to-r from-[#0878d1] to-[#5b56d6] px-2 py-0.5 text-[10.5px] font-semibold text-white shadow-[0_4px_14px_-2px_rgba(41,151,255,0.6)]">
                     最新
                   </span>
                 )}
