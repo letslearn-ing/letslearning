@@ -4,7 +4,9 @@ LetsLearning 的视频与文章聚合站，线上地址：<https://letslearn.ing
 
 ## 功能
 
-- B 站视频按系列列成目录（期号、标题、时长），点一期在站内弹出播放器
+- 首页：一句话介绍，加上视频、文章、Skill 三个栏目的入口
+- 视频页（`/videos/`）：B 站视频按系列列成目录（期号、标题、时长），点一期在站内弹出播放器
+- Skill 页（`/skill/`）：准备中，现在是占位页，不让搜索引擎收录
 - Markdown 文章、分类目录、上一篇/下一篇、图片放大与文章评论
 - 视频标题、文章元数据及文章正文全文搜索
 - 极简样式：只有一种白底黑字的样式，没有主题切换、没有动画特效，使用系统字体
@@ -73,7 +75,7 @@ src/
 ├── components/letslearning/  站点组件
 ├── content/                  内容类型、加载器与 Context
 ├── hooks/                    交互 Hook
-└── pages/                    首页、文章页与 404
+└── pages/                    首页、视频页、Skill 页、文章页与 404
 public/
 ├── content/                  视频 JSON、文章索引和 Markdown
 ├── covers/                   1280px 本地视频封面

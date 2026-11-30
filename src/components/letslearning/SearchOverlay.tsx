@@ -90,10 +90,11 @@ export default function SearchOverlay({ open, onClose }: Props) {
     (r: Result) => {
       closeOverlay();
       if (r.kind === "video") {
-        if (pathname === "/") {
+        // 在视频页直接弹出播放器；在别的页面先去视频页再弹出
+        if (pathname.startsWith("/videos")) {
           window.dispatchEvent(new CustomEvent("ll-play-video", { detail: r.video.bvid }));
         } else {
-          navigate("/", { state: { playBvid: r.video.bvid } });
+          navigate("/videos", { state: { playBvid: r.video.bvid } });
         }
       } else {
         navigate(`/articles/${r.article.slug}`);
@@ -158,7 +159,7 @@ export default function SearchOverlay({ open, onClose }: Props) {
             <div className="px-3 py-6 text-sm text-neutral-500">
               <p>输入关键词，搜索全部视频与文章。试试：</p>
               <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                {["递归", "动态规划", "Numpy", "雅思", "梯度下降"].map((hint) => (
+                {["递归", "贪心", "动态规划", "梯度下降"].map((hint) => (
                   <button
                     key={hint}
                     type="button"

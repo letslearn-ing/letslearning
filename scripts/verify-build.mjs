@@ -30,8 +30,16 @@ const clientSources = await Promise.all(
 );
 assert.match(clientSources.join("\n"), /giscus\.app/);
 
+const videosPage = await read("videos/index.html");
+assert.match(videosPage, /<title>视频 · LetsLearning<\/title>/);
+assert.match(videosPage, /rel="canonical" href="https:\/\/letslearn\.ing\/videos\/"/);
+
+// Skill 还是占位页：不让搜索引擎收录
+const skillPage = await read("skill/index.html");
+assert.match(skillPage, /<meta name="robots" content="noindex,nofollow"/);
+
 const articlesIndex = await read("articles/index.html");
-assert.match(articlesIndex, /<title>文章与学习笔记 · LetsLearning<\/title>/);
+assert.match(articlesIndex, /<title>文章 · LetsLearning<\/title>/);
 assert.match(articlesIndex, /rel="canonical" href="https:\/\/letslearn\.ing\/articles\/"/);
 
 for (const article of articlesData.articles) {
@@ -52,6 +60,8 @@ const robots = await read("robots.txt");
 assert.match(robots, /Sitemap: https:\/\/letslearn\.ing\/sitemap\.xml/);
 const sitemap = await read("sitemap.xml");
 for (const article of articlesData.articles) assert.match(sitemap, new RegExp(`/articles/${article.slug}/`));
+assert.match(sitemap, /\/videos\//);
+assert.doesNotMatch(sitemap, /\/skill\//);
 await access(path.join(dist, ".nojekyll"));
 
 console.log(`构建验证通过：${articlesData.articles.length} 个文章入口及站点元数据完整`);

@@ -10,12 +10,12 @@ export default function ArticlesPage() {
   return (
     <DocsLayout>
       <Seo
-        title="文章与学习笔记"
-        description="LetsLearning 的配套文字教程与学习笔记，涵盖 Python、数据科学、C++ 与英语词汇。"
+        title="文章"
+        description="LetsLearning 与视频配套的文字教程：从0开始的 C++ 算法课。"
         path="/articles/"
       />
       <h1 className="text-3xl font-semibold tracking-tight text-neutral-900">全部文章</h1>
-      <p className="mt-3 text-sm text-neutral-500">与视频配套的文字教程与学习笔记，共 {articles.length} 篇。</p>
+      <p className="mt-3 text-sm text-neutral-500">与视频配套的文字教程，共 {articles.length} 篇。</p>
 
       <div className="mt-10 space-y-10">
         {categories.map((category) => {

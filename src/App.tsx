@@ -8,6 +8,8 @@ import { useContentState } from "./content/ContentContext";
 // 首页是首要入口：在根路径尽早请求代码块，同时避免文章直达时下载首页代码。
 const initialHome = window.location.pathname === "/" ? import("./pages/Home") : null;
 const Home = lazy(() => initialHome ?? import("./pages/Home"));
+const VideosPage = lazy(() => import("./pages/VideosPage"));
+const SkillPage = lazy(() => import("./pages/SkillPage"));
 const ArticlesPage = lazy(() => import("./pages/ArticlesPage"));
 const ArticlePage = lazy(() => import("./pages/ArticlePage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
@@ -74,6 +76,8 @@ function Shell() {
           <Suspense fallback={<LoadingScreen />}>
             <Routes>
               <Route path="/" element={<Home />} />
+              <Route path="/videos" element={<VideosPage />} />
+              <Route path="/skill" element={<SkillPage />} />
               <Route path="/articles" element={<ArticlesPage />} />
               <Route path="/articles/:slug" element={<ArticlePage />} />
               <Route path="*" element={<NotFoundPage />} />

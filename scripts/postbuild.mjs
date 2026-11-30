@@ -70,6 +70,7 @@ async function main() {
   const articlesData = JSON.parse(
     await readFile(path.join(ROOT, "public/content/articles/index.json"), "utf8")
   );
+  const videosData = JSON.parse(await readFile(path.join(ROOT, "public/content/videos.json"), "utf8"));
 
   const homeDescription =
     "LetsLearning —— 把复杂，讲清楚。编程知识、原理科普与实用工具，从 0 开始，一步一步。";
@@ -87,21 +88,55 @@ async function main() {
   });
   await writeFile(path.join(DIST, "index.html"), home, "utf8");
 
-  const articlesDescription = "LetsLearning 的配套文字教程与学习笔记，涵盖 Python、数据科学、C++ 与英语词汇。";
+  const visibleVideos = videosData.videos.filter((video) => !video.hidden);
+  const seriesNames = videosData.series
+    .filter((series) => visibleVideos.some((video) => video.series === series.id))
+    .map((series) => series.name);
+  const videosDescription = `LetsLearning 的全部视频：${seriesNames.join("、")}，点一期在站内播放。`;
+  await writeRoute(
+    "/videos/",
+    createPageHtml(template, {
+      title: "视频",
+      description: videosDescription,
+      pathname: "/videos/",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: `视频 · ${SITE_NAME}`,
+        url: `${SITE_URL}/videos/`,
+        description: videosDescription,
+      },
+      fallback: { title: "视频", description: videosDescription, href: "/" },
+    })
+  );
+
+  // Skill 还在准备（老李 2026-12）：先放占位页，不让搜索引擎收录，也不进 sitemap；有内容后去掉 noIndex 并加进 sitemap
+  await writeRoute(
+    "/skill/",
+    createPageHtml(template, {
+      title: "Skill",
+      description: "LetsLearning 的 Skill，准备中。",
+      pathname: "/skill/",
+      noIndex: true,
+      fallback: { title: "Skill", description: "还在准备，过几天放上来。", href: "/" },
+    })
+  );
+
+  const articlesDescription = "LetsLearning 与视频配套的文字教程：从0开始的 C++ 算法课。";
   await writeRoute(
     "/articles/",
     createPageHtml(template, {
-      title: "文章与学习笔记",
+      title: "文章",
       description: articlesDescription,
       pathname: "/articles/",
       jsonLd: {
         "@context": "https://schema.org",
         "@type": "CollectionPage",
-        name: `文章与学习笔记 · ${SITE_NAME}`,
+        name: `文章 · ${SITE_NAME}`,
         url: `${SITE_URL}/articles/`,
         description: articlesDescription,
       },
-      fallback: { title: "文章与学习笔记", description: articlesDescription, href: "/" },
+      fallback: { title: "文章", description: articlesDescription, href: "/" },
     })
   );
 
@@ -140,7 +175,7 @@ async function main() {
   });
   await writeFile(path.join(DIST, "404.html"), notFound, "utf8");
 
-  const urls = ["/", "/articles/", ...articlesData.articles.map((article) => `/articles/${article.slug}/`)];
+  const urls = ["/", "/videos/", "/articles/", ...articlesData.articles.map((article) => `/articles/${article.slug}/`)];
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
     .map((pathname) => `  <url><loc>${escapeXml(`${SITE_URL}${pathname}`)}</loc></url>`)
     .join("\n")}\n</urlset>\n`;
@@ -152,7 +187,7 @@ async function main() {
   );
   await writeFile(path.join(DIST, ".nojekyll"), "", "utf8");
 
-  console.log(`已生成 ${articlesData.articles.length + 2} 个可直达页面、404、robots.txt 与 sitemap.xml`);
+  console.log(`已生成 ${articlesData.articles.length + 4} 个可直达页面、404、robots.txt 与 sitemap.xml`);
 }
 
 await main();

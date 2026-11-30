@@ -6,14 +6,15 @@ interface Props {
   onOpenSearch: () => void;
 }
 
-const linkClass = "text-neutral-500 hover:text-neutral-900";
-const activeClass = "text-neutral-900";
+const links = [
+  { to: "/videos", label: "视频" },
+  { to: "/articles", label: "文章" },
+  { to: "/skill", label: "Skill" },
+];
 
-/** 顶部导航：链接都靠左，右边只有“关注”。没有分割线，也不固定在顶部。 */
+/** 顶部导航：栏目都靠左；右边是搜索图标和“关注”。没有分割线，也不固定在顶部。 */
 export default function Nav({ onOpenSearch }: Props) {
   const { pathname } = useLocation();
-  const onHome = pathname === "/";
-  const onArticles = pathname.startsWith("/articles");
 
   return (
     <header>
@@ -22,29 +23,43 @@ export default function Nav({ onOpenSearch }: Props) {
           LetsLearning
         </Link>
         <nav aria-label="主导航" className="flex items-center gap-4 text-sm sm:gap-6">
-          <Link to="/" className={onHome ? activeClass : linkClass} aria-current={onHome ? "page" : undefined}>
-            视频
-          </Link>
-          <Link
-            to="/articles"
-            className={onArticles ? activeClass : linkClass}
-            aria-current={onArticles ? "page" : undefined}
-          >
-            文章
-          </Link>
-          <button type="button" onClick={onOpenSearch} className={linkClass} title="搜索（⌘K / Ctrl+K）">
-            搜索
-          </button>
+          {links.map((link) => {
+            const active = pathname.startsWith(link.to);
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                aria-current={active ? "page" : undefined}
+                className={active ? "text-neutral-900" : "text-neutral-500 hover:text-neutral-900"}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
-        <a
-          href={BILIBILI_SPACE}
-          target="_blank"
-          rel="noreferrer"
-          title="在 B 站关注 LetsLearning"
-          className="ml-auto shrink-0 rounded-full bg-neutral-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-neutral-700"
-        >
-          关注
-        </a>
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            aria-label="搜索"
+            title="搜索（⌘K / Ctrl+K）"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-500 hover:text-neutral-900"
+          >
+            <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] fill-none stroke-current" strokeWidth="2" aria-hidden>
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
+            </svg>
+          </button>
+          <a
+            href={BILIBILI_SPACE}
+            target="_blank"
+            rel="noreferrer"
+            title="在 B 站关注 LetsLearning"
+            className="rounded-full bg-neutral-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-neutral-700"
+          >
+            关注
+          </a>
+        </div>
       </div>
     </header>
   );
