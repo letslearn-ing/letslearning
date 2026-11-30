@@ -93,7 +93,7 @@ export default function Footer() {
   const local = ["localhost", "127.0.0.1"].includes(window.location.hostname);
   return (
     <footer className="mt-28">
-      <div className="mx-auto flex max-w-5xl flex-col gap-1 px-4 pb-10 text-xs leading-relaxed text-neutral-400 sm:flex-row sm:justify-between sm:gap-6 sm:px-6">
+      <div className="mx-auto flex max-w-5xl flex-col gap-1 px-4 pb-10 text-xs leading-relaxed text-stone-400 sm:flex-row sm:justify-between sm:gap-6 sm:px-6">
         <p>© {CURRENT_YEAR} LetsLearning · 视频托管于哔哩哔哩 · 微信公众号「LetsLearning」</p>
         {provider === "busuanzi" && !local && <BusuanziStats />}
       </div>

@@ -83,10 +83,10 @@ export default function ArticlePage() {
           path={`/articles/${slug ?? ""}`}
           noIndex
         />
-        <h1 className="text-2xl font-semibold text-neutral-900">文章不存在</h1>
-        <p className="mt-3 text-sm text-neutral-500">
+        <h1 className="text-2xl font-semibold text-stone-900">文章不存在</h1>
+        <p className="mt-3 text-sm text-stone-500">
           这篇文章可能已被移动或删除。
-          <Link to="/articles" className="ml-1 underline underline-offset-4 hover:text-neutral-900">
+          <Link to="/articles" className="ml-1 underline underline-offset-4 hover:text-stone-900">
             返回全部文章
           </Link>
         </p>
@@ -113,17 +113,18 @@ export default function ArticlePage() {
         jsonLd={jsonLd}
       />
       <article>
-        <h1 className="text-3xl font-semibold leading-tight tracking-tight text-neutral-900">{article.title}</h1>
-        <p className="mt-3 text-sm text-neutral-500">
-          {article.category} · 约 {article.minutes} 分钟读完
+        <p className="text-sm font-medium text-stone-500">
+          {article.category} · 第 {String(article.order).padStart(2, "0")} 篇
         </p>
+        <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight text-stone-900">{article.title}</h1>
+        <p className="mt-4 text-sm text-stone-400">约 {article.minutes} 分钟读完</p>
 
         {body === null && !bodyError ? (
-          <p className="mt-10 text-sm text-neutral-400" role="status">
+          <p className="mt-10 text-sm text-stone-400" role="status">
             正在加载正文…
           </p>
         ) : bodyError ? (
-          <p className="mt-10 text-sm text-neutral-500" role="alert">
+          <p className="mt-10 text-sm text-stone-500" role="alert">
             正文加载失败，请刷新重试。
           </p>
         ) : (
@@ -164,22 +165,23 @@ export default function ArticlePage() {
       </article>
 
       {(previous || next) && (
-        <nav
-          aria-label="同分类的上一篇和下一篇"
-          className="mt-16 flex justify-between gap-6 text-sm"
-        >
-          {previous ? (
-            <Link to={`/articles/${previous.slug}`} className="group min-w-0">
-              <span className="block text-xs text-neutral-400">上一篇</span>
-              <span className="mt-1 block text-neutral-900 group-hover:underline">{previous.title}</span>
+        <nav aria-label="同分类的上一篇和下一篇" className="mt-16 grid gap-4 text-sm sm:grid-cols-2">
+          {previous && (
+            <Link
+              to={`/articles/${previous.slug}`}
+              className="group rounded-2xl bg-stone-100 p-5 transition-colors hover:bg-stone-200/70"
+            >
+              <span className="block text-xs text-stone-400">← 上一篇</span>
+              <span className="mt-2 block font-medium text-stone-900 group-hover:underline">{previous.title}</span>
             </Link>
-          ) : (
-            <span />
           )}
           {next && (
-            <Link to={`/articles/${next.slug}`} className="group min-w-0 text-right">
-              <span className="block text-xs text-neutral-400">下一篇</span>
-              <span className="mt-1 block text-neutral-900 group-hover:underline">{next.title}</span>
+            <Link
+              to={`/articles/${next.slug}`}
+              className="group rounded-2xl bg-stone-100 p-5 text-right transition-colors hover:bg-stone-200/70 sm:col-start-2"
+            >
+              <span className="block text-xs text-stone-400">下一篇 →</span>
+              <span className="mt-2 block font-medium text-stone-900 group-hover:underline">{next.title}</span>
             </Link>
           )}
         </nav>

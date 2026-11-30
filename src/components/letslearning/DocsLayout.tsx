@@ -38,14 +38,14 @@ export default function DocsLayout({ activeSlug, children }: DocsLayoutProps) {
         onClick={onNavigate}
         aria-current={activeSlug ? undefined : "page"}
         className={`block rounded px-2 py-1 text-sm ${
-          activeSlug ? "text-neutral-600 hover:text-neutral-900" : "bg-neutral-100 font-medium text-neutral-900"
+          activeSlug ? "text-stone-600 hover:text-stone-900" : "bg-stone-100 font-medium text-stone-900"
         }`}
       >
         全部文章
       </Link>
       {groups.map(({ category, items }) => (
         <div key={category}>
-          <p className="px-2 text-xs font-medium text-neutral-400">{category}</p>
+          <p className="px-2 text-xs font-medium text-stone-400">{category}</p>
           <ul className="mt-1.5 space-y-0.5">
             {items.map((article) => {
               const active = article.slug === activeSlug;
@@ -57,7 +57,7 @@ export default function DocsLayout({ activeSlug, children }: DocsLayoutProps) {
                     data-slug={article.slug}
                     aria-current={active ? "page" : undefined}
                     className={`block rounded px-2 py-1 text-sm leading-snug ${
-                      active ? "bg-neutral-100 font-medium text-neutral-900" : "text-neutral-600 hover:text-neutral-900"
+                      active ? "bg-stone-100 font-medium text-stone-900" : "text-stone-600 hover:text-stone-900"
                     }`}
                   >
                     {article.title}
@@ -85,13 +85,13 @@ export default function DocsLayout({ activeSlug, children }: DocsLayoutProps) {
 
       <div className="min-w-0 flex-1 py-6 lg:pl-12">
         <details
-          className="mb-8 rounded-md bg-neutral-50 lg:hidden"
+          className="mb-8 rounded-md bg-stone-50 lg:hidden"
           open={mobileOpen}
           onToggle={(event) => setMobileOpen(event.currentTarget.open)}
         >
-          <summary className="cursor-pointer select-none px-4 py-3 text-sm text-neutral-900">
+          <summary className="cursor-pointer select-none px-4 py-3 text-sm text-stone-900">
             目录
-            {activeTitle && <span className="text-neutral-500"> · {activeTitle}</span>}
+            {activeTitle && <span className="text-stone-500"> · {activeTitle}</span>}
           </summary>
           <nav aria-label="文章目录" className="px-2 pb-4 pt-1">
             {tree(() => setMobileOpen(false))}

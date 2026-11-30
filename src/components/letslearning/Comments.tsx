@@ -80,19 +80,19 @@ export default function Comments({ articleSlug, config }: Props) {
 
   return (
     <section ref={sectionRef} className="mt-16" aria-labelledby="comments-title">
-      <h2 id="comments-title" className="text-base font-semibold text-neutral-900">
+      <h2 id="comments-title" className="text-base font-semibold text-stone-900">
         评论
       </h2>
-      <p className="mt-1 text-sm text-neutral-500">欢迎交流问题与学习心得，请保持友善并围绕文章内容讨论。</p>
+      <p className="mt-1 text-sm text-stone-500">欢迎交流问题与学习心得，请保持友善并围绕文章内容讨论。</p>
 
       {failed ? (
-        <p className="mt-6 text-sm leading-relaxed text-neutral-500" role="alert">
+        <p className="mt-6 text-sm leading-relaxed text-stone-500" role="alert">
           评论区暂时无法加载。你可以前往{" "}
           <a
             href={`https://github.com/${config.repo}/discussions`}
             target="_blank"
             rel="noreferrer"
-            className="text-neutral-900 underline underline-offset-4"
+            className="text-stone-900 underline underline-offset-4"
           >
             GitHub Discussions
           </a>{" "}
@@ -102,20 +102,20 @@ export default function Comments({ articleSlug, config }: Props) {
         <div className="relative mt-6 min-h-[200px]" aria-live="polite">
           <div ref={mountRef} className="giscus-mount min-h-[200px]" />
           {!ready && (
-            <p className="absolute inset-x-0 top-0 text-sm text-neutral-400" role="status">
+            <p className="absolute inset-x-0 top-0 text-sm text-stone-400" role="status">
               {started ? "正在连接 GitHub Discussions…" : "评论将在滚动到此处时加载…"}
             </p>
           )}
         </div>
       )}
 
-      <p className="mt-4 text-xs leading-relaxed text-neutral-400">
+      <p className="mt-4 text-xs leading-relaxed text-stone-400">
         评论由 Giscus 和 GitHub Discussions 提供；发表内容需要登录 GitHub，并受{" "}
         <a
           href="https://docs.github.com/zh/site-policy/privacy-policies/github-general-privacy-statement"
           target="_blank"
           rel="noreferrer"
-          className="underline underline-offset-4 hover:text-neutral-900"
+          className="underline underline-offset-4 hover:text-stone-900"
         >
           GitHub 隐私声明
         </a>{" "}

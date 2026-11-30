@@ -12,14 +12,14 @@ export default function NotFoundPage() {
         path={pathname}
         noIndex
       />
-      <p className="text-sm text-neutral-400">404</p>
-      <h1 className="mt-2 text-2xl font-semibold text-neutral-900">页面没有找到</h1>
-      <p className="mt-3 text-sm leading-relaxed text-neutral-500">地址可能输入有误，或者页面已经被移动。</p>
+      <p className="text-sm text-stone-400">404</p>
+      <h1 className="mt-2 text-2xl font-semibold text-stone-900">页面没有找到</h1>
+      <p className="mt-3 text-sm leading-relaxed text-stone-500">地址可能输入有误，或者页面已经被移动。</p>
       <p className="mt-6 flex gap-6 text-sm">
-        <Link to="/" className="underline underline-offset-4 hover:text-neutral-600">
+        <Link to="/" className="underline underline-offset-4 hover:text-stone-600">
           返回首页
         </Link>
-        <Link to="/articles" className="underline underline-offset-4 hover:text-neutral-600">
+        <Link to="/articles" className="underline underline-offset-4 hover:text-stone-600">
           全部文章
         </Link>
       </p>

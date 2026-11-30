@@ -19,7 +19,7 @@ export default function Nav({ onOpenSearch }: Props) {
   return (
     <header>
       <div className="mx-auto flex h-16 max-w-5xl items-center gap-6 px-4 sm:gap-10 sm:px-6">
-        <Link to="/" className="shrink-0 text-[15px] font-semibold text-neutral-900">
+        <Link to="/" className="shrink-0 text-[15px] font-semibold text-stone-900">
           LetsLearning
         </Link>
         <nav aria-label="主导航" className="flex items-center gap-4 text-sm sm:gap-6">
@@ -30,7 +30,7 @@ export default function Nav({ onOpenSearch }: Props) {
                 key={link.to}
                 to={link.to}
                 aria-current={active ? "page" : undefined}
-                className={active ? "text-neutral-900" : "text-neutral-500 hover:text-neutral-900"}
+                className={active ? "text-stone-900" : "text-stone-500 hover:text-stone-900"}
               >
                 {link.label}
               </Link>
@@ -43,7 +43,7 @@ export default function Nav({ onOpenSearch }: Props) {
             onClick={onOpenSearch}
             aria-label="搜索"
             title="搜索（⌘K / Ctrl+K）"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-500 hover:text-neutral-900"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-stone-500 hover:text-stone-900"
           >
             <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] fill-none stroke-current" strokeWidth="2" aria-hidden>
               <circle cx="11" cy="11" r="7" />
@@ -55,7 +55,7 @@ export default function Nav({ onOpenSearch }: Props) {
             target="_blank"
             rel="noreferrer"
             title="在 B 站关注 LetsLearning"
-            className="rounded-full bg-neutral-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-neutral-700"
+            className="rounded-full bg-stone-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-stone-700"
           >
             关注
           </a>

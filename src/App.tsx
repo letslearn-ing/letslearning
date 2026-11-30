@@ -17,7 +17,7 @@ const SearchOverlay = lazy(() => import("./components/letslearning/SearchOverlay
 
 function LoadingScreen() {
   return (
-    <div className="flex min-h-[60vh] items-center justify-center text-sm text-neutral-400" role="status">
+    <div className="flex min-h-[60vh] items-center justify-center text-sm text-stone-400" role="status">
       正在加载…
     </div>
   );
@@ -26,14 +26,14 @@ function LoadingScreen() {
 function ErrorScreen({ message }: { message: string }) {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-6 text-center">
-      <h1 className="text-xl font-semibold text-neutral-900">内容加载失败</h1>
-      <p className="mt-3 text-sm leading-relaxed text-neutral-500">
+      <h1 className="text-xl font-semibold text-stone-900">内容加载失败</h1>
+      <p className="mt-3 text-sm leading-relaxed text-stone-500">
         {message}。请检查网络后刷新重试；若持续失败，可能是内容文件缺失。
       </p>
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="mt-6 rounded-md border border-neutral-300 px-4 py-2 text-sm text-neutral-900 hover:bg-neutral-50"
+        className="mt-6 rounded-md border border-stone-300 px-4 py-2 text-sm text-stone-900 hover:bg-stone-50"
       >
         重新加载
       </button>

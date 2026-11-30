@@ -116,7 +116,7 @@ export default function SearchOverlay({ open, onClose }: Props) {
   };
 
   const itemClass = (selected: boolean) =>
-    `flex w-full items-center gap-3 rounded px-3 py-2 text-left ${selected ? "bg-neutral-100" : "hover:bg-neutral-50"}`;
+    `flex w-full items-center gap-3 rounded px-3 py-2 text-left ${selected ? "bg-stone-100" : "hover:bg-stone-50"}`;
 
   if (!open) return null;
 
@@ -147,16 +147,16 @@ export default function SearchOverlay({ open, onClose }: Props) {
             aria-expanded={flat.length > 0}
             aria-controls="search-results"
             aria-activedescendant={flat.length ? `search-result-${selectedIndex}` : undefined}
-            className="h-12 w-full bg-transparent text-base text-neutral-900 outline-none placeholder:text-neutral-400"
+            className="h-12 w-full bg-transparent text-base text-stone-900 outline-none placeholder:text-stone-400"
           />
-          <button type="button" onClick={closeOverlay} className="shrink-0 text-sm text-neutral-500 hover:text-neutral-900">
+          <button type="button" onClick={closeOverlay} className="shrink-0 text-sm text-stone-500 hover:text-stone-900">
             关闭
           </button>
         </div>
 
         <div id="search-results" className="max-h-[60vh] overflow-y-auto p-2" role="listbox" aria-label="搜索结果">
           {query.trim() === "" && (
-            <div className="px-3 py-6 text-sm text-neutral-500">
+            <div className="px-3 py-6 text-sm text-stone-500">
               <p>输入关键词，搜索全部视频与文章。试试：</p>
               <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
                 {["递归", "贪心", "动态规划", "梯度下降"].map((hint) => (
@@ -167,7 +167,7 @@ export default function SearchOverlay({ open, onClose }: Props) {
                       setQuery(hint);
                       setActive(0);
                     }}
-                    className="text-neutral-900 underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-900"
+                    className="text-stone-900 underline decoration-stone-300 underline-offset-4 hover:decoration-stone-900"
                   >
                     {hint}
                   </button>
@@ -177,12 +177,12 @@ export default function SearchOverlay({ open, onClose }: Props) {
           )}
 
           {query.trim() !== "" && flat.length === 0 && (
-            <p className="px-3 py-6 text-sm text-neutral-500">没有找到与「{query.trim()}」相关的内容</p>
+            <p className="px-3 py-6 text-sm text-stone-500">没有找到与「{query.trim()}」相关的内容</p>
           )}
 
           {videos.length > 0 && (
             <div className="mb-2">
-              <p className="px-3 pb-1 pt-2 text-xs text-neutral-400">视频</p>
+              <p className="px-3 pb-1 pt-2 text-xs text-stone-400">视频</p>
               {videos.map((video, index) => (
                 <button
                   key={video.bvid}
@@ -194,8 +194,8 @@ export default function SearchOverlay({ open, onClose }: Props) {
                   className={itemClass(selectedIndex === index)}
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm text-neutral-900">{video.title}</span>
-                    <span className="block truncate text-xs text-neutral-500">
+                    <span className="block truncate text-sm text-stone-900">{video.title}</span>
+                    <span className="block truncate text-xs text-stone-500">
                       {videosData.series.find((item) => item.id === video.series)?.name ?? ""} · {video.episode}
                     </span>
                   </span>
@@ -206,7 +206,7 @@ export default function SearchOverlay({ open, onClose }: Props) {
 
           {articles.length > 0 && (
             <div>
-              <p className="px-3 pb-1 pt-2 text-xs text-neutral-400">文章</p>
+              <p className="px-3 pb-1 pt-2 text-xs text-stone-400">文章</p>
               {articles.map((article, articleIndex) => {
                 const index = videos.length + articleIndex;
                 return (
@@ -220,8 +220,8 @@ export default function SearchOverlay({ open, onClose }: Props) {
                     className={itemClass(selectedIndex === index)}
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm text-neutral-900">{article.title}</span>
-                      <span className="block truncate text-xs text-neutral-500">
+                      <span className="block truncate text-sm text-stone-900">{article.title}</span>
+                      <span className="block truncate text-xs text-stone-500">
                         {article.category} · {article.excerpt}
                       </span>
                     </span>
