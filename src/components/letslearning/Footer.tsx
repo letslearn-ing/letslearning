@@ -92,19 +92,9 @@ export default function Footer() {
   // 本机预览不加载统计：不蒜子按域名计数，localhost 是全世界所有本机网站的总数，也不该把开发时的访问算进去
   const local = ["localhost", "127.0.0.1"].includes(window.location.hostname);
   return (
-    <footer className="mt-24 border-t border-neutral-200">
-      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-xs leading-relaxed text-neutral-500 sm:flex-row sm:justify-between sm:gap-6 sm:px-6">
-        <p>
-          © {CURRENT_YEAR} LetsLearning · 视频内容托管于哔哩哔哩，本站仅提供聚合与站内播放 ·{" "}
-          <a
-            href="https://space.bilibili.com/25488437"
-            target="_blank"
-            rel="noreferrer"
-            className="underline underline-offset-4 hover:text-neutral-900"
-          >
-            在 B 站关注
-          </a>
-        </p>
+    <footer className="mt-28">
+      <div className="mx-auto flex max-w-5xl flex-col gap-1 px-4 pb-10 text-xs leading-relaxed text-neutral-400 sm:flex-row sm:justify-between sm:gap-6 sm:px-6">
+        <p>© {CURRENT_YEAR} LetsLearning · 视频托管于哔哩哔哩 · 微信公众号「LetsLearning」</p>
         {provider === "busuanzi" && !local && <BusuanziStats />}
       </div>
     </footer>

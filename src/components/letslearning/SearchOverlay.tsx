@@ -4,8 +4,6 @@ import { useNavigate, useLocation } from "react-router";
 import { useContent } from "../../content/ContentContext";
 import { loadAllMarkdown } from "../../content/loaders";
 import type { ArticleMeta, Video } from "../../content/types";
-import { smallCover } from "../../content/videoAssets";
-import { viewsLabel } from "../../content/format";
 import { useDialog } from "../../hooks/useDialog";
 
 interface Props {
@@ -127,13 +125,13 @@ export default function SearchOverlay({ open, onClose }: Props) {
       <button type="button" className="absolute inset-0 cursor-default" aria-label="关闭搜索" tabIndex={-1} onClick={closeOverlay} />
       <div
         ref={panelRef}
-        className="relative w-full max-w-xl overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-lg"
+        className="relative w-full max-w-xl overflow-hidden rounded-lg bg-white shadow-lg"
         role="dialog"
         aria-modal="true"
         aria-label="全站搜索"
         tabIndex={-1}
       >
-        <div className="flex items-center gap-3 border-b border-neutral-200 px-4">
+        <div className="flex items-center gap-3 px-4">
           <input
             ref={inputRef}
             value={query}
@@ -194,17 +192,10 @@ export default function SearchOverlay({ open, onClose }: Props) {
                   onClick={() => pick({ kind: "video", video })}
                   className={itemClass(selectedIndex === index)}
                 >
-                  <img
-                    src={smallCover(video)}
-                    alt=""
-                    className="h-10 w-[71px] shrink-0 rounded object-cover"
-                    loading="lazy"
-                    decoding="async"
-                  />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm text-neutral-900">{video.title}</span>
                     <span className="block truncate text-xs text-neutral-500">
-                      {video.episode} · {viewsLabel(video.views)}
+                      {videosData.series.find((item) => item.id === video.series)?.name ?? ""} · {video.episode}
                     </span>
                   </span>
                 </button>

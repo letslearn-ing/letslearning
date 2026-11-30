@@ -5,7 +5,7 @@ export default function NotFoundPage() {
   const { pathname } = useLocation();
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+    <section className="mx-auto max-w-5xl px-4 py-24 sm:px-6">
       <Seo
         title="页面不存在"
         description="你访问的 LetsLearning 页面不存在或已经移动。"

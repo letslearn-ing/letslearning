@@ -166,7 +166,7 @@ export default function ArticlePage() {
       {(previous || next) && (
         <nav
           aria-label="同分类的上一篇和下一篇"
-          className="mt-14 flex justify-between gap-6 border-t border-neutral-200 pt-6 text-sm"
+          className="mt-16 flex justify-between gap-6 text-sm"
         >
           {previous ? (
             <Link to={`/articles/${previous.slug}`} className="group min-w-0">

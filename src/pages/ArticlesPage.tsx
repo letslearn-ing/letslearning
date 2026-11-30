@@ -24,10 +24,10 @@ export default function ArticlesPage() {
           return (
             <section key={category}>
               <h2 className="text-base font-semibold text-neutral-900">{category}</h2>
-              <ul className="mt-3 divide-y divide-neutral-100 border-y border-neutral-100">
+              <ul className="mt-2">
                 {items.map((article) => (
                   <li key={article.slug}>
-                    <Link to={`/articles/${article.slug}`} className="group block py-3">
+                    <Link to={`/articles/${article.slug}`} className="group block py-2">
                       <span className="block text-[15px] text-neutral-900 group-hover:underline">{article.title}</span>
                       <span className="mt-1 block text-sm text-neutral-500">
                         {article.excerpt} · {article.minutes} 分钟

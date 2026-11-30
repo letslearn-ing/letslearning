@@ -74,18 +74,18 @@ export default function DocsLayout({ activeSlug, children }: DocsLayoutProps) {
   const activeTitle = articles.find((article) => article.slug === activeSlug)?.title;
 
   return (
-    <div className="mx-auto flex max-w-6xl px-4 sm:px-6">
+    <div className="mx-auto flex max-w-5xl px-4 sm:px-6">
       <nav
         ref={sidebarRef}
         aria-label="文章目录"
-        className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 overflow-y-auto border-r border-neutral-200 py-8 pr-4 lg:block"
+        className="sticky top-0 hidden h-screen w-56 shrink-0 overflow-y-auto py-6 pr-4 lg:block"
       >
         {tree()}
       </nav>
 
-      <div className="min-w-0 flex-1 py-8 lg:pl-12">
+      <div className="min-w-0 flex-1 py-6 lg:pl-12">
         <details
-          className="mb-8 rounded-md border border-neutral-200 lg:hidden"
+          className="mb-8 rounded-md bg-neutral-50 lg:hidden"
           open={mobileOpen}
           onToggle={(event) => setMobileOpen(event.currentTarget.open)}
         >
@@ -93,7 +93,7 @@ export default function DocsLayout({ activeSlug, children }: DocsLayoutProps) {
             目录
             {activeTitle && <span className="text-neutral-500"> · {activeTitle}</span>}
           </summary>
-          <nav aria-label="文章目录" className="border-t border-neutral-200 px-2 py-4">
+          <nav aria-label="文章目录" className="px-2 pb-4 pt-1">
             {tree(() => setMobileOpen(false))}
           </nav>
         </details>

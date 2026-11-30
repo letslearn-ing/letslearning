@@ -1,10 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
-import Hero from "../components/letslearning/Hero";
-import Theater from "../components/letslearning/Theater";
-import VideoGrid from "../components/letslearning/VideoGrid";
-import About from "../components/letslearning/About";
-import FollowSection from "../components/letslearning/FollowSection";
+import PlayerModal from "../components/letslearning/PlayerModal";
+import VideoList from "../components/letslearning/VideoList";
 import Seo from "../components/letslearning/Seo";
 import { useContent } from "../content/ContentContext";
 import type { Video } from "../content/types";
@@ -13,73 +10,33 @@ interface HomeLocationState {
   playBvid?: string;
 }
 
-function preferredScrollBehavior(): ScrollBehavior {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-}
-
 export default function Home() {
   const { videosData } = useContent();
-  const { videos, featured: featuredBvids } = videosData;
+  const { videos } = videosData;
   const location = useLocation();
   const navigate = useNavigate();
   const requestedBvid = (location.state as HomeLocationState | null)?.playBvid;
-  const requestedVideo = videos.find((video) => video.bvid === requestedBvid);
 
-  const [current, setCurrent] = useState<Video | null>(() => requestedVideo ?? videos[0] ?? null);
-  const [playerActive, setPlayerActive] = useState(Boolean(requestedVideo));
-
-  const featured = useMemo(
-    () =>
-      featuredBvids
-        .map((id) => videos.find((video) => video.bvid === id))
-        .filter((video): video is Video => Boolean(video)),
-    [videos, featuredBvids]
+  // 从别的页面搜索视频跳过来时，直接打开那一期
+  const [playing, setPlaying] = useState<Video | null>(
+    () => videos.find((video) => video.bvid === requestedBvid) ?? null
   );
+  const closePlayer = useCallback(() => setPlaying(null), []);
 
-  const play = useCallback((video: Video) => {
-    setCurrent(video);
-    setPlayerActive(true);
-    document.getElementById("watch")?.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
-  }, []);
+  // 用过就清掉跳转带来的状态，刷新页面时不会再弹出来
+  useEffect(() => {
+    if (requestedBvid) navigate("/", { replace: true, state: null });
+  }, [navigate, requestedBvid]);
 
-  // 搜索里选了视频：在首页时直接播放
+  // 在首页搜索里选了视频
   useEffect(() => {
     const onPlay = (event: Event) => {
-      const bvid = (event as CustomEvent<string>).detail;
-      const video = videos.find((item) => item.bvid === bvid);
-      if (video) play(video);
+      const video = videos.find((item) => item.bvid === (event as CustomEvent<string>).detail);
+      if (video) setPlaying(video);
     };
     window.addEventListener("ll-play-video", onPlay);
     return () => window.removeEventListener("ll-play-video", onPlay);
-  }, [play, videos]);
-
-  // 从别的页面搜索视频跳过来：滚到播放器
-  useEffect(() => {
-    if (!requestedVideo) return;
-    const frame = requestAnimationFrame(() => {
-      document.getElementById("watch")?.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
-      navigate("/", { replace: true, state: null });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [navigate, requestedVideo]);
-
-  // 从别的页面点导航里的“视频”“关于”（/#videos、/#about）过来：滚到那一节
-  useEffect(() => {
-    if (!location.hash) return;
-    const frame = requestAnimationFrame(() => {
-      document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ block: "start" });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [location.hash]);
-
-  if (!current) {
-    return (
-      <section className="mx-auto max-w-6xl px-4 py-24 text-sm text-neutral-500 sm:px-6">
-        <Seo title="LetsLearning · 把复杂，讲清楚" description="编程知识、原理科普与实用工具，从 0 开始，一步一步。" />
-        暂时没有可播放的视频。
-      </section>
-    );
-  }
+  }, [videos]);
 
   return (
     <>
@@ -94,17 +51,16 @@ export default function Home() {
           url: "https://letslearn.ing/",
         }}
       />
-      <Hero />
-      <Theater
-        current={current}
-        featured={featured}
-        active={playerActive}
-        onActivate={() => setPlayerActive(true)}
-        onSelect={play}
-      />
-      <VideoGrid onSelect={play} playingBvid={playerActive ? current.bvid : null} />
-      <About />
-      <FollowSection />
+      <section className="mx-auto max-w-5xl px-4 pt-14 sm:px-6 sm:pt-20">
+        <h1 className="text-4xl font-semibold tracking-tight text-neutral-900">把复杂，讲清楚。</h1>
+        <p className="mt-4 text-neutral-500">编程知识 · 原理科普 · 实用工具。</p>
+      </section>
+      {videos.length > 0 ? (
+        <VideoList onPlay={setPlaying} />
+      ) : (
+        <p className="mx-auto mt-16 max-w-5xl px-4 text-sm text-neutral-500 sm:px-6">暂时没有视频。</p>
+      )}
+      {playing && <PlayerModal video={playing} onClose={closePlayer} />}
     </>
   );
 }

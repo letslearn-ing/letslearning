@@ -79,7 +79,7 @@ export default function Comments({ articleSlug, config }: Props) {
   }, [articleSlug, config, failed]);
 
   return (
-    <section ref={sectionRef} className="mt-14 border-t border-neutral-200 pt-8" aria-labelledby="comments-title">
+    <section ref={sectionRef} className="mt-16" aria-labelledby="comments-title">
       <h2 id="comments-title" className="text-base font-semibold text-neutral-900">
         评论
       </h2>
