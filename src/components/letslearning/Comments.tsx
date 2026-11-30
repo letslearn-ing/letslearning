@@ -2,16 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import type { GiscusCommentsConfig } from "../../content/types";
 
 const GISCUS_ORIGIN = "https://giscus.app";
-const GISCUS_THEME_ROOT = "https://letslearn.ing/giscus-themes";
-
-function giscusTheme() {
-  const root = document.documentElement;
-  // 本地 HTTP 页面无法被 HTTPS iframe 当作样式源；开发时使用内置主题，线上加载站点自托管皮肤。
-  const local = location.hostname === "localhost" || location.hostname === "127.0.0.1";
-  if (root.classList.contains("neu")) return local ? "light" : `${GISCUS_THEME_ROOT}/neumorphic.css`;
-  if (root.classList.contains("light")) return local ? "light" : `${GISCUS_THEME_ROOT}/liquid-light.css`;
-  return local ? "dark_dimmed" : `${GISCUS_THEME_ROOT}/liquid-dark.css`;
-}
+// 整站只有一种白底样式，评论区用 Giscus 自带的浅色主题
+const GISCUS_THEME = "light";
 
 interface Props {
   articleSlug: string;
@@ -38,17 +30,6 @@ export default function Comments({ articleSlug, config }: Props) {
     let loaded = false;
     let observer: IntersectionObserver | null = null;
 
-    const updateTheme = () => {
-      const frame = mount.querySelector<HTMLIFrameElement>("iframe.giscus-frame");
-      frame?.contentWindow?.postMessage(
-        { giscus: { setConfig: { theme: giscusTheme() } } },
-        GISCUS_ORIGIN
-      );
-    };
-
-    const themeObserver = new MutationObserver(updateTheme);
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-
     const load = () => {
       if (loaded) return;
       loaded = true;
@@ -68,7 +49,7 @@ export default function Comments({ articleSlug, config }: Props) {
       script.setAttribute("data-reactions-enabled", "1");
       script.setAttribute("data-emit-metadata", "0");
       script.setAttribute("data-input-position", "top");
-      script.setAttribute("data-theme", giscusTheme());
+      script.setAttribute("data-theme", GISCUS_THEME);
       script.setAttribute("data-lang", "zh-CN");
       script.setAttribute("data-loading", "lazy");
       script.onload = () => setReady(true);
@@ -93,55 +74,48 @@ export default function Comments({ articleSlug, config }: Props) {
 
     return () => {
       observer?.disconnect();
-      themeObserver.disconnect();
       mount.replaceChildren();
     };
   }, [articleSlug, config, failed]);
 
   return (
-    <section ref={sectionRef} className="mt-14 border-t border-soft pt-10" aria-labelledby="comments-title">
-      <div className="mb-6">
-        <p className="t-40 text-[11px] font-semibold tracking-[0.18em]">DISCUSSION</p>
-        <h2 id="comments-title" className="mt-2 text-[22px] font-semibold tracking-tight t-90">
-          讨论与评论
-        </h2>
-        <p className="mt-2 text-[13px] leading-relaxed t-50">欢迎交流问题与学习心得，请保持友善并围绕文章内容讨论。</p>
-      </div>
+    <section ref={sectionRef} className="mt-14 border-t border-neutral-200 pt-8" aria-labelledby="comments-title">
+      <h2 id="comments-title" className="text-base font-semibold text-neutral-900">
+        评论
+      </h2>
+      <p className="mt-1 text-sm text-neutral-500">欢迎交流问题与学习心得，请保持友善并围绕文章内容讨论。</p>
 
       {failed ? (
-        <div className="docs-card rounded-2xl px-5 py-6 text-[13px] leading-relaxed t-60" role="alert">
+        <p className="mt-6 text-sm leading-relaxed text-neutral-500" role="alert">
           评论区暂时无法加载。你可以前往{" "}
           <a
             href={`https://github.com/${config.repo}/discussions`}
             target="_blank"
             rel="noreferrer"
-            className="font-medium text-[#2997ff] underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current"
+            className="text-neutral-900 underline underline-offset-4"
           >
             GitHub Discussions
           </a>{" "}
           参与讨论。
-        </div>
+        </p>
       ) : (
-        <div className="relative min-h-[220px]" aria-live="polite">
-          <div ref={mountRef} className="giscus-mount min-h-[220px]" />
+        <div className="relative mt-6 min-h-[200px]" aria-live="polite">
+          <div ref={mountRef} className="giscus-mount min-h-[200px]" />
           {!ready && (
-            <div
-              className="docs-card absolute inset-x-0 top-0 flex min-h-[160px] items-center justify-center rounded-2xl px-5 text-[13px] t-50"
-              role="status"
-            >
+            <p className="absolute inset-x-0 top-0 text-sm text-neutral-400" role="status">
               {started ? "正在连接 GitHub Discussions…" : "评论将在滚动到此处时加载…"}
-            </div>
+            </p>
           )}
         </div>
       )}
 
-      <p className="mt-4 text-[11.5px] leading-relaxed t-40">
+      <p className="mt-4 text-xs leading-relaxed text-neutral-400">
         评论由 Giscus 和 GitHub Discussions 提供；发表内容需要登录 GitHub，并受{" "}
         <a
           href="https://docs.github.com/zh/site-policy/privacy-policies/github-general-privacy-statement"
           target="_blank"
           rel="noreferrer"
-          className="underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current"
+          className="underline underline-offset-4 hover:text-neutral-900"
         >
           GitHub 隐私声明
         </a>{" "}

@@ -7,7 +7,8 @@ LetsLearning 的视频与文章聚合站，线上地址：<https://letslearn.ing
 - B 站视频系列、精选推荐和站内播放器
 - Markdown 文章、分类目录、上一篇/下一篇、图片放大与文章评论
 - 视频标题、文章元数据及文章正文全文搜索
-- 深色、浅色和新拟态三套主题
+- 极简样式：只有一种白底黑字的样式，没有主题切换、没有动画特效，使用系统字体
+- 文章页是文档式布局：左边目录，右边正文
 - 桌面与移动端响应式布局
 - 文章独立 SEO、Open Graph、JSON-LD、sitemap 和 robots
 - GitHub Pages 自动构建与发布
@@ -19,7 +20,6 @@ LetsLearning 的视频与文章聚合站，线上地址：<https://letslearn.ing
 - React 19 + TypeScript
 - Vite 7
 - Tailwind CSS 3
-- Framer Motion
 - React Markdown + GFM
 - React Router
 - Giscus + GitHub Discussions
@@ -78,7 +78,6 @@ public/
 ├── content/                  视频 JSON、文章索引和 Markdown
 ├── covers/                   1280px 本地视频封面
 ├── covers-small/             640px 响应式小封面
-├── giscus-themes/            评论区玻璃/新拟态主题
 └── article-assets/           正文图片
 scripts/
 ├── sync-videos.mjs           同步 B 站数据与优化封面

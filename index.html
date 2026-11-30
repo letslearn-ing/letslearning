@@ -5,28 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
     <meta name="description" content="LetsLearning —— 把复杂，讲清楚。编程知识 · 原理科普 · 实用工具，从 0 开始，一步一步。站内直接观看全部视频。" />
-    <meta name="theme-color" content="#050508" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="robots" content="index,follow" />
     <link rel="canonical" href="https://letslearn.ing/" />
     <link rel="preload" href="/content/videos.json" as="fetch" crossorigin="anonymous" />
     <link rel="preload" href="/content/articles/index.json" as="fetch" crossorigin="anonymous" />
     <link rel="preload" href="/content/site.json" as="fetch" crossorigin="anonymous" />
-    <script>
-      // 在 CSS 和 React 加载前恢复主题，避免浅色/新拟态模式出现深色闪屏。
-      try {
-        var savedTheme = localStorage.getItem("ll-theme");
-        if (savedTheme === "light" || savedTheme === "neu") {
-          document.documentElement.classList.add(savedTheme);
-          document.documentElement.style.colorScheme = "light";
-        } else {
-          document.documentElement.style.colorScheme = "dark";
-        }
-      } catch (_) {
-        document.documentElement.style.colorScheme = "dark";
-      }
-    </script>
-
     <!-- favicon -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />

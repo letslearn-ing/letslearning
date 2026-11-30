@@ -22,18 +22,13 @@ const entrySource = await read(entryScript.slice(1));
 assert.match(entrySource, /sourceMappingURL=/);
 await access(path.join(dist, `${entryScript.slice(1)}.map`));
 
-const sharedGiscusTheme = await read("giscus-themes/shared.css");
-assert.match(sharedGiscusTheme, /\.gsc-comment-box/);
-for (const theme of ["liquid-dark.css", "liquid-light.css", "neumorphic.css"]) {
-  const css = await read(`giscus-themes/${theme}`);
-  assert.match(css, /@import url\("\.\/shared\.css"\)/);
-  assert.match(css, /--ll-card:/);
-}
+// 整站只有一种样式：不再有主题切换，评论区用 Giscus 自带的浅色主题
+assert.doesNotMatch(home, /ll-theme/);
 const assetFiles = await readdir(path.join(dist, "assets"));
 const clientSources = await Promise.all(
   assetFiles.filter((file) => file.endsWith(".js")).map((file) => read(`assets/${file}`))
 );
-assert.match(clientSources.join("\n"), /giscus-themes/);
+assert.match(clientSources.join("\n"), /giscus\.app/);
 
 const articlesIndex = await read("articles/index.html");
 assert.match(articlesIndex, /<title>文章与学习笔记 · LetsLearning<\/title>/);

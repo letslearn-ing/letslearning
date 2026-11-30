@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import Hero from "../components/letslearning/Hero";
 import Theater from "../components/letslearning/Theater";
-import SeriesSection from "../components/letslearning/SeriesSection";
 import VideoGrid from "../components/letslearning/VideoGrid";
 import About from "../components/letslearning/About";
 import FollowSection from "../components/letslearning/FollowSection";
@@ -10,7 +9,6 @@ import Seo from "../components/letslearning/Seo";
 import { useContent } from "../content/ContentContext";
 import type { Video } from "../content/types";
 
-type Filter = string;
 interface HomeLocationState {
   playBvid?: string;
 }
@@ -29,7 +27,6 @@ export default function Home() {
 
   const [current, setCurrent] = useState<Video | null>(() => requestedVideo ?? videos[0] ?? null);
   const [playerActive, setPlayerActive] = useState(Boolean(requestedVideo));
-  const [filter, setFilter] = useState<Filter>("all");
 
   const featured = useMemo(
     () =>
@@ -45,11 +42,7 @@ export default function Home() {
     document.getElementById("watch")?.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
   }, []);
 
-  const selectInTheater = useCallback((video: Video) => {
-    setCurrent(video);
-    setPlayerActive(true);
-  }, []);
-
+  // 搜索里选了视频：在首页时直接播放
   useEffect(() => {
     const onPlay = (event: Event) => {
       const bvid = (event as CustomEvent<string>).detail;
@@ -60,6 +53,7 @@ export default function Home() {
     return () => window.removeEventListener("ll-play-video", onPlay);
   }, [play, videos]);
 
+  // 从别的页面搜索视频跳过来：滚到播放器
   useEffect(() => {
     if (!requestedVideo) return;
     const frame = requestAnimationFrame(() => {
@@ -69,19 +63,20 @@ export default function Home() {
     return () => cancelAnimationFrame(frame);
   }, [navigate, requestedVideo]);
 
-  const browseSeries = useCallback((id: string) => {
-    setFilter(id);
-    document.getElementById("videos")?.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
-  }, []);
+  // 从别的页面点导航里的“视频”“关于”（/#videos、/#about）过来：滚到那一节
+  useEffect(() => {
+    if (!location.hash) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location.hash]);
 
   if (!current) {
     return (
-      <section className="flex min-h-[70svh] items-center justify-center px-6 text-center">
-        <Seo
-          title="LetsLearning · 把复杂，讲清楚"
-          description="编程知识、原理科普与实用工具，从 0 开始，一步一步。"
-        />
-        <p className="t-70">暂时没有可播放的视频。</p>
+      <section className="mx-auto max-w-6xl px-4 py-24 text-sm text-neutral-500 sm:px-6">
+        <Seo title="LetsLearning · 把复杂，讲清楚" description="编程知识、原理科普与实用工具，从 0 开始，一步一步。" />
+        暂时没有可播放的视频。
       </section>
     );
   }
@@ -105,10 +100,9 @@ export default function Home() {
         featured={featured}
         active={playerActive}
         onActivate={() => setPlayerActive(true)}
-        onSelect={selectInTheater}
+        onSelect={play}
       />
-      <SeriesSection onBrowse={browseSeries} />
-      <VideoGrid filter={filter} onFilter={setFilter} onSelect={play} />
+      <VideoGrid onSelect={play} playingBvid={playerActive ? current.bvid : null} />
       <About />
       <FollowSection />
     </>
