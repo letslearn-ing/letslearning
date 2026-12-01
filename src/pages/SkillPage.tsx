@@ -1,6 +1,6 @@
 import Seo from "../components/letslearning/Seo";
 
-/** Skill：老李 2026-12 在做，做好了再放；现在只是占位，不让搜索引擎收录。 */
+/** Skill：作者 2026-12 在做，做好了再放；现在只是占位，不让搜索引擎收录。 */
 export default function SkillPage() {
   return (
     <section className="mx-auto max-w-5xl px-4 pt-16 sm:px-6 sm:pt-24">

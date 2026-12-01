@@ -4,7 +4,7 @@ import { useContent } from "../content/ContentContext";
 import type { Video } from "../content/types";
 import { episodeNumber, formatCount, smallCover, totalDuration, totalViews } from "../content/videoAssets";
 
-// 老李原来写在“关于”里的三条（第一条去掉了“第 0 期”：AI 原理课是从 01 开始的）
+// 作者原来写在“关于”里的三条（第一条去掉了“第 0 期”：AI 原理课是从 01 开始的）
 const principles = [
   { title: "从 0 开始", desc: "不预设任何基础，每个系列都从最基础的地方讲起，谁都能跟上。" },
   { title: "原理向", desc: "不只给代码和结论，更在意「为什么」——把推导过程一步步走完。" },
@@ -26,7 +26,7 @@ export default function Home() {
   const navigate = useNavigate();
   const { series, videos, featured, profile } = videosData;
   const { articles } = articlesData;
-  // 文章暂时没有（老李 2026-12 在整理）：不显示文章块，“关于”占满一行
+  // 文章暂时没有（作者 2026-12 在整理）：不显示文章块，“关于”占满一行
   const hasArticles = articles.length > 0;
 
   const activeSeries = series.filter((item) => videos.some((video) => video.series === item.id));
@@ -39,7 +39,7 @@ export default function Home() {
     { label: "总时长", ...totalDuration(videos) },
   ];
 
-  // 封面用老李挑的“精选”前 4 期
+  // 封面用作者挑的“精选”前 4 期
   const stack = featured
     .map((id) => videos.find((video) => video.bvid === id))
     .filter((video): video is Video => Boolean(video))

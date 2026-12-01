@@ -7,27 +7,36 @@ interface Props {
   onOpenSearch: () => void;
 }
 
-const links = [
+// href：站外的（计组模拟实验室在自己的子域名上，单独的仓库发布）
+const links: { to: string; label: string; href?: string }[] = [
   { to: "/videos", label: "视频" },
   { to: "/articles", label: "文章" },
+  { to: "/coa-lab", label: "coa-lab", href: "https://lab.letslearn.ing/" },
   { to: "/skill", label: "Skill" },
 ];
 
 /** 顶部导航：栏目都靠左；右边是搜索图标和“关注”。没有分割线，也不固定在顶部。 */
 export default function Nav({ onOpenSearch }: Props) {
   const { pathname } = useLocation();
-  // 文章暂时没有时（老李 2026-12 在整理）不显示“文章”
+  // 文章暂时没有时（作者 2026-12 在整理）不显示“文章”
   const { content } = useContentState();
   const visibleLinks = links.filter((link) => link.to !== "/articles" || Boolean(content?.articlesData.articles.length));
 
   return (
     <header>
-      <div className="mx-auto flex h-16 max-w-5xl items-center gap-6 px-4 sm:gap-10 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-5xl items-center gap-4 px-4 sm:gap-10 sm:px-6">
         <Link to="/" className="shrink-0 text-[15px] font-semibold text-stone-900">
           LetsLearning
         </Link>
-        <nav aria-label="主导航" className="flex items-center gap-4 text-sm sm:gap-6">
+        <nav aria-label="主导航" className="flex items-center gap-3 text-sm sm:gap-6">
           {visibleLinks.map((link) => {
+            if (link.href) {
+              return (
+                <a key={link.to} href={link.href} className="text-stone-500 hover:text-stone-900">
+                  {link.label}
+                </a>
+              );
+            }
             const active = pathname.startsWith(link.to);
             return (
               <Link

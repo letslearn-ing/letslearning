@@ -45,7 +45,7 @@ function Shell() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchUsed, setSearchUsed] = useState(false);
   const { content, error } = useContentState();
-  // 文章暂时没有时（老李 2026-12 在整理），文章页的地址按“页面不存在”处理
+  // 文章暂时没有时（作者 2026-12 在整理），文章页的地址按“页面不存在”处理
   const hasArticles = Boolean(content?.articlesData.articles.length);
 
   useEffect(() => {

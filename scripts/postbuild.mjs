@@ -110,7 +110,7 @@ async function main() {
     })
   );
 
-  // Skill 还在准备（老李 2026-12）：先放占位页，不让搜索引擎收录，也不进 sitemap；有内容后去掉 noIndex 并加进 sitemap
+  // Skill 还在准备（作者 2026-12）：先放占位页，不让搜索引擎收录，也不进 sitemap；有内容后去掉 noIndex 并加进 sitemap
   await writeRoute(
     "/skill/",
     createPageHtml(template, {
@@ -122,7 +122,7 @@ async function main() {
     })
   );
 
-  // 文章：没有文章时（老李 2026-12 在整理）不生成文章页，也不进 sitemap
+  // 文章：没有文章时（作者 2026-12 在整理）不生成文章页，也不进 sitemap
   const hasArticles = articlesData.articles.length > 0;
   const articlesDescription = "LetsLearning 与视频配套的文字教程。";
   if (hasArticles) await writeRoute(
