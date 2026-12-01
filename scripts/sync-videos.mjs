@@ -3,7 +3,8 @@
  * 用法：npm run sync-videos
  *
  * 做的事：
- *  1. 从 B 站 API 拉取 UP 主空间的最新视频列表（WBI 签名）
+ *  1. 从 B 站 API 拉取 UP 主空间的最新视频列表（WBI 签名）；
+ *     空间接口被风控拦下时（HTTP 412 / -352），改用 B 站搜索 UP 主名字，再按空间 ID 过滤
  *  2. 已存在的视频：只更新 views / likes / duration 等统计数据，人工精修的
  *     title / subtitle / episode / series 保持不变
  *  3. 新视频：追加到列表并标记 hidden: true（不会显示在网站上），
@@ -24,6 +25,7 @@ const COVERS_DIR = path.join(ROOT, "public/covers");
 const SMALL_COVERS_DIR = path.join(ROOT, "public/covers-small");
 
 const MID = 25488437; // UP 主空间 ID
+const UP_NAME = "LetsLearning"; // 空间接口被拦时，用这个名字在 B 站搜索
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
@@ -58,10 +60,24 @@ function signParams(params, mixinKey) {
 }
 
 /* ---------- B 站 API ---------- */
+// 浏览器访问 B 站时会先拿到设备标识 buvid3 / buvid4（cookie）；不带它，接口容易直接返回 HTTP 412
+let COOKIE = "";
+async function initCookie() {
+  try {
+    const res = await fetch("https://api.bilibili.com/x/frontend/finger/spi", { headers: { "User-Agent": UA } });
+    const json = await res.json();
+    if (json.code === 0 && json.data?.b_3) {
+      COOKIE = `buvid3=${json.data.b_3}; buvid4=${encodeURIComponent(json.data.b_4 ?? "")}`;
+    }
+  } catch {
+    // 拿不到也照常请求
+  }
+}
+
 /** 统一请求封装：处理风控/非 JSON 响应，给出可读错误 */
 async function fetchJSON(url, referer) {
   const res = await fetch(url, {
-    headers: { "User-Agent": UA, Referer: referer },
+    headers: { "User-Agent": UA, Referer: referer, ...(COOKIE ? { Cookie: COOKIE } : {}) },
   });
   const text = await res.text();
   let json;
@@ -94,6 +110,44 @@ async function fetchSpaceVideos(mixinKey) {
     await new Promise((r) => setTimeout(r, 500));
   }
   return all;
+}
+
+/** 去掉搜索结果标题里的高亮标签和 HTML 转义 */
+function plainText(html) {
+  return String(html ?? "")
+    .replace(/<[^>]+>/g, "")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#x27;", "'")
+    .replaceAll("&#39;", "'")
+    .replaceAll("&amp;", "&");
+}
+
+/** 备用：在 B 站搜索 UP 主名字，只留空间 ID 是 MID 的视频（搜索结果可能比空间晚几小时收录新视频） */
+async function searchUpVideos(mixinKey) {
+  const found = new Map();
+  for (let page = 1; page <= 20; page += 1) {
+    const qs = signParams({ search_type: "video", keyword: UP_NAME, order: "pubdate", page, page_size: 50 }, mixinKey);
+    const json = await fetchJSON(
+      `https://api.bilibili.com/x/web-interface/wbi/search/type?${qs}`,
+      "https://search.bilibili.com/"
+    );
+    if (json.code !== 0) throw new Error(`B 站搜索接口返回错误：${json.code} ${json.message}`);
+    const result = json.data?.result ?? [];
+    for (const item of result) {
+      if (item.mid !== MID) continue;
+      found.set(item.bvid, {
+        bvid: item.bvid,
+        title: plainText(item.title),
+        play: item.play,
+        pic: typeof item.pic === "string" && item.pic.startsWith("//") ? `https:${item.pic}` : item.pic,
+      });
+    }
+    if (result.length < 50) break;
+    await new Promise((r) => setTimeout(r, 800));
+  }
+  return [...found.values()];
 }
 
 async function fetchVideoDetail(bvid) {
@@ -173,11 +227,19 @@ async function main() {
   const data = JSON.parse(await readFile(VIDEOS_JSON, "utf-8"));
   const existing = new Map(data.videos.map((v) => [v.bvid, v]));
 
+  await initCookie();
   console.log("获取 WBI 密钥 …");
   const mixinKey = await getWbiKeys();
 
   console.log(`拉取空间视频列表（mid=${MID}）…`);
-  const list = await fetchSpaceVideos(mixinKey);
+  let list;
+  try {
+    list = await fetchSpaceVideos(mixinKey);
+  } catch (error) {
+    console.warn(`  空间视频列表拿不到（${error.message.split("\n")[0]}）`);
+    console.log(`  改用 B 站搜索“${UP_NAME}”，只留空间 ID 是 ${MID} 的视频 …`);
+    list = await searchUpVideos(mixinKey);
+  }
   console.log(`  共 ${list.length} 个视频`);
 
   let updated = 0;

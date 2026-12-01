@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router";
+import { useContentState } from "../../content/ContentContext";
 
 const BILIBILI_SPACE = "https://space.bilibili.com/25488437";
 
@@ -15,6 +16,9 @@ const links = [
 /** 顶部导航：栏目都靠左；右边是搜索图标和“关注”。没有分割线，也不固定在顶部。 */
 export default function Nav({ onOpenSearch }: Props) {
   const { pathname } = useLocation();
+  // 文章暂时没有时（老李 2026-12 在整理）不显示“文章”
+  const { content } = useContentState();
+  const visibleLinks = links.filter((link) => link.to !== "/articles" || Boolean(content?.articlesData.articles.length));
 
   return (
     <header>
@@ -23,7 +27,7 @@ export default function Nav({ onOpenSearch }: Props) {
           LetsLearning
         </Link>
         <nav aria-label="主导航" className="flex items-center gap-4 text-sm sm:gap-6">
-          {links.map((link) => {
+          {visibleLinks.map((link) => {
             const active = pathname.startsWith(link.to);
             return (
               <Link

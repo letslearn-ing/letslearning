@@ -1,25 +1,4 @@
 {
-  "categories": [
-    "C++ 算法"
-  ],
-  "articles": [
-    {
-      "slug": "cpp-algorithm-00",
-      "category": "C++ 算法",
-      "order": 0,
-      "title": "环境搭建 & 递归算法(1)",
-      "excerpt": "本篇文章和视频主要介绍了C++开发环境的搭建和递归算法中的基本数列递归",
-      "minutes": 6,
-      "file": "cpp-algorithm-00.md"
-    },
-    {
-      "slug": "cpp-algorithm-01",
-      "category": "C++ 算法",
-      "order": 1,
-      "title": "递归函数(2) & 递推算法",
-      "excerpt": "本篇文章和视频主要介绍了递归函数的缺陷和递推算法",
-      "minutes": 12,
-      "file": "cpp-algorithm-01.md"
-    }
-  ]
+  "categories": [],
+  "articles": []
 }

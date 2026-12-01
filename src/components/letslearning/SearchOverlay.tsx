@@ -37,6 +37,7 @@ export default function SearchOverlay({ open, onClose }: Props) {
   });
 
   const { videosData, articlesData } = useContent();
+  const scope = articlesData.articles.length ? "视频与文章" : "视频";
   const [mdIndex, setMdIndex] = useState<Map<string, string> | null>(null);
 
   // 打开搜索时后台预载全部文章正文（用于全文搜索）
@@ -141,8 +142,8 @@ export default function SearchOverlay({ open, onClose }: Props) {
               setActive(0);
             }}
             onKeyDown={onInputKey}
-            placeholder="搜索视频与文章…"
-            aria-label="搜索视频与文章"
+            placeholder={`搜索${scope}…`}
+            aria-label={`搜索${scope}`}
             role="combobox"
             aria-expanded={flat.length > 0}
             aria-controls="search-results"
@@ -157,7 +158,7 @@ export default function SearchOverlay({ open, onClose }: Props) {
         <div id="search-results" className="max-h-[60vh] overflow-y-auto p-2" role="listbox" aria-label="搜索结果">
           {query.trim() === "" && (
             <div className="px-3 py-6 text-sm text-stone-500">
-              <p>输入关键词，搜索全部视频与文章。试试：</p>
+              <p>输入关键词，搜索全部{scope}。试试：</p>
               <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
                 {["递归", "贪心", "动态规划", "梯度下降"].map((hint) => (
                   <button

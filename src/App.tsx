@@ -45,6 +45,8 @@ function Shell() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchUsed, setSearchUsed] = useState(false);
   const { content, error } = useContentState();
+  // 文章暂时没有时（老李 2026-12 在整理），文章页的地址按“页面不存在”处理
+  const hasArticles = Boolean(content?.articlesData.articles.length);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -78,8 +80,8 @@ function Shell() {
               <Route path="/" element={<Home />} />
               <Route path="/videos" element={<VideosPage />} />
               <Route path="/skill" element={<SkillPage />} />
-              <Route path="/articles" element={<ArticlesPage />} />
-              <Route path="/articles/:slug" element={<ArticlePage />} />
+              {hasArticles && <Route path="/articles" element={<ArticlesPage />} />}
+              {hasArticles && <Route path="/articles/:slug" element={<ArticlePage />} />}
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>

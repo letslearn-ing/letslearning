@@ -118,12 +118,14 @@ async function main() {
       description: "LetsLearning 的 Skill，准备中。",
       pathname: "/skill/",
       noIndex: true,
-      fallback: { title: "Skill", description: "还在准备，过几天放上来。", href: "/" },
+      fallback: { title: "Skill", description: "准备中", href: "/" },
     })
   );
 
-  const articlesDescription = "LetsLearning 与视频配套的文字教程：从0开始的 C++ 算法课。";
-  await writeRoute(
+  // 文章：没有文章时（老李 2026-12 在整理）不生成文章页，也不进 sitemap
+  const hasArticles = articlesData.articles.length > 0;
+  const articlesDescription = "LetsLearning 与视频配套的文字教程。";
+  if (hasArticles) await writeRoute(
     "/articles/",
     createPageHtml(template, {
       title: "文章",
@@ -175,7 +177,11 @@ async function main() {
   });
   await writeFile(path.join(DIST, "404.html"), notFound, "utf8");
 
-  const urls = ["/", "/videos/", "/articles/", ...articlesData.articles.map((article) => `/articles/${article.slug}/`)];
+  const urls = [
+    "/",
+    "/videos/",
+    ...(hasArticles ? ["/articles/", ...articlesData.articles.map((article) => `/articles/${article.slug}/`)] : []),
+  ];
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
     .map((pathname) => `  <url><loc>${escapeXml(`${SITE_URL}${pathname}`)}</loc></url>`)
     .join("\n")}\n</urlset>\n`;
@@ -187,7 +193,7 @@ async function main() {
   );
   await writeFile(path.join(DIST, ".nojekyll"), "", "utf8");
 
-  console.log(`已生成 ${articlesData.articles.length + 4} 个可直达页面、404、robots.txt 与 sitemap.xml`);
+  console.log(`已生成 ${3 + (hasArticles ? articlesData.articles.length + 1 : 0)} 个可直达页面、404、robots.txt 与 sitemap.xml`);
 }
 
 await main();

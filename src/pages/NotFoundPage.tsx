@@ -19,8 +19,8 @@ export default function NotFoundPage() {
         <Link to="/" className="underline underline-offset-4 hover:text-stone-600">
           返回首页
         </Link>
-        <Link to="/articles" className="underline underline-offset-4 hover:text-stone-600">
-          全部文章
+        <Link to="/videos" className="underline underline-offset-4 hover:text-stone-600">
+          看视频
         </Link>
       </p>
     </section>

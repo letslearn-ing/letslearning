@@ -38,9 +38,15 @@ assert.match(videosPage, /rel="canonical" href="https:\/\/letslearn\.ing\/videos
 const skillPage = await read("skill/index.html");
 assert.match(skillPage, /<meta name="robots" content="noindex,nofollow"/);
 
-const articlesIndex = await read("articles/index.html");
-assert.match(articlesIndex, /<title>文章 · LetsLearning<\/title>/);
-assert.match(articlesIndex, /rel="canonical" href="https:\/\/letslearn\.ing\/articles\/"/);
+// 文章可以暂时为空：有文章时检查文章页，没有时文章页不该生成
+const hasArticles = articlesData.articles.length > 0;
+if (hasArticles) {
+  const articlesIndex = await read("articles/index.html");
+  assert.match(articlesIndex, /<title>文章 · LetsLearning<\/title>/);
+  assert.match(articlesIndex, /rel="canonical" href="https:\/\/letslearn\.ing\/articles\/"/);
+} else {
+  await assert.rejects(access(path.join(dist, "articles")), "没有文章时不应生成 articles/ 目录");
+}
 
 for (const article of articlesData.articles) {
   const html = await read(`articles/${article.slug}/index.html`);
@@ -61,7 +67,8 @@ assert.match(robots, /Sitemap: https:\/\/letslearn\.ing\/sitemap\.xml/);
 const sitemap = await read("sitemap.xml");
 for (const article of articlesData.articles) assert.match(sitemap, new RegExp(`/articles/${article.slug}/`));
 assert.match(sitemap, /\/videos\//);
+if (!hasArticles) assert.doesNotMatch(sitemap, /\/articles\//);
 assert.doesNotMatch(sitemap, /\/skill\//);
 await access(path.join(dist, ".nojekyll"));
 
-console.log(`构建验证通过：${articlesData.articles.length} 个文章入口及站点元数据完整`);
+console.log(`构建验证通过：首页、视频页、Skill 页、${articlesData.articles.length} 篇文章的入口及站点元数据完整`);

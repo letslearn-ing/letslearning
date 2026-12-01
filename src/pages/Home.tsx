@@ -26,6 +26,8 @@ export default function Home() {
   const navigate = useNavigate();
   const { series, videos, featured } = videosData;
   const { articles } = articlesData;
+  // 文章暂时没有（老李 2026-12 在整理）：不显示文章块，“关于”占满一行
+  const hasArticles = articles.length > 0;
 
   const activeSeries = series.filter((item) => videos.some((video) => video.series === item.id));
   const firstVideo = activeSeries.length ? videos.find((video) => video.series === activeSeries[0].id) : undefined;
@@ -127,36 +129,33 @@ export default function Home() {
           </Link>
 
           {/* 文章：篇数 + 篇目 */}
-          <Link to="/articles" className={`group flex flex-col bg-stone-100 hover:bg-stone-200/70 ${tile}`}>
-            <p className="text-sm font-medium text-stone-500">文章</p>
-            <p className="mt-4 text-stone-900">
-              <span className="text-7xl font-light tabular-nums tracking-tight">{articles.length}</span>
-              <span className="ml-2 text-lg">篇</span>
-            </p>
-            <p className="mt-3 text-sm leading-relaxed text-stone-500">与视频配套的文字教程</p>
-            <ul className="mt-6 space-y-1.5 text-sm text-stone-700">
-              {articles.slice(0, 3).map((article) => (
-                <li key={article.slug} className="truncate">
-                  {article.title}
-                </li>
-              ))}
-            </ul>
-            <span className="mt-auto pt-8 text-sm font-medium text-stone-900 group-hover:underline">去读文章 →</span>
-          </Link>
+          {hasArticles && (
+            <Link to="/articles" className={`group flex flex-col bg-stone-100 hover:bg-stone-200/70 ${tile}`}>
+              <p className="text-sm font-medium text-stone-500">文章</p>
+              <p className="mt-4 text-stone-900">
+                <span className="text-7xl font-light tabular-nums tracking-tight">{articles.length}</span>
+                <span className="ml-2 text-lg">篇</span>
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-stone-500">与视频配套的文字教程</p>
+              <ul className="mt-6 space-y-1.5 text-sm text-stone-700">
+                {articles.slice(0, 3).map((article) => (
+                  <li key={article.slug} className="truncate">
+                    {article.title}
+                  </li>
+                ))}
+              </ul>
+              <span className="mt-auto pt-8 text-sm font-medium text-stone-900 group-hover:underline">去读文章 →</span>
+            </Link>
+          )}
 
-          {/* Skill：还没有内容，用虚线框 */}
-          <Link
-            to="/skill"
-            className={`group flex flex-col border border-dashed border-stone-300 hover:border-stone-500 ${tile}`}
-          >
+          {/* Skill：还没有内容，虚线框里只写“准备中” */}
+          <div className={`flex min-h-[10rem] flex-col border border-dashed border-stone-300 ${tile}`}>
             <p className="text-sm font-medium text-stone-500">Skill</p>
-            <p className="mt-4 text-3xl font-semibold tracking-tight text-stone-900">准备中</p>
-            <p className="mt-3 text-sm leading-relaxed text-stone-500">过几天放上来。</p>
-            <span className="mt-auto pt-8 text-sm font-medium text-stone-400 group-hover:text-stone-900">看看 →</span>
-          </Link>
+            <p className="mt-auto pt-8 text-3xl font-semibold tracking-tight text-stone-900">准备中</p>
+          </div>
 
           {/* 关于：黑底，三条原则 */}
-          <div className={`bg-stone-900 text-white md:col-span-2 ${tile}`}>
+          <div className={`bg-stone-900 text-white ${hasArticles ? "md:col-span-2" : "md:col-span-3"} ${tile}`}>
             <p className="text-sm font-medium text-stone-400">关于</p>
             <ol className="mt-6 grid gap-7 sm:grid-cols-3">
               {principles.map((principle, index) => (
