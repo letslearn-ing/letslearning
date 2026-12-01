@@ -23,12 +23,19 @@ export function totalDuration(videos: Video[]): { value: string; unit: string } 
     : { value: String(Math.round(seconds / 60)), unit: "分钟" };
 }
 
+/** 计数：十万以上“163 万”，一万以上“5.1 万”，再小就照写 */
+export function formatCount(count: number, smallUnit = ""): { value: string; unit: string } {
+  if (count >= 100000) return { value: String(Math.round(count / 10000)), unit: "万" };
+  if (count >= 10000) return { value: (count / 10000).toFixed(1), unit: "万" };
+  return { value: String(count), unit: smallUnit };
+}
+
 /** 一组视频的总播放：“132 万”“4.4 万” */
 export function totalViews(videos: Video[]): { value: string; unit: string } {
-  const views = videos.reduce((sum, video) => sum + video.views, 0);
-  if (views >= 100000) return { value: String(Math.round(views / 10000)), unit: "万" };
-  if (views >= 10000) return { value: (views / 10000).toFixed(1), unit: "万" };
-  return { value: String(views), unit: "次" };
+  return formatCount(
+    videos.reduce((sum, video) => sum + video.views, 0),
+    "次"
+  );
 }
 
 /** 期号：“第 00 期”“AI 原理课 · 01”取末尾的数字；没有数字的（如“AI 实践”）返回空 */

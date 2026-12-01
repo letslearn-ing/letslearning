@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router";
 import Seo from "../components/letslearning/Seo";
 import { useContent } from "../content/ContentContext";
 import type { Video } from "../content/types";
-import { episodeNumber, smallCover } from "../content/videoAssets";
+import { episodeNumber, formatCount, smallCover, totalDuration, totalViews } from "../content/videoAssets";
 
 // 老李原来写在“关于”里的三条（第一条去掉了“第 0 期”：AI 原理课是从 01 开始的）
 const principles = [
@@ -24,13 +24,21 @@ const tile = "rounded-3xl p-7 transition-colors sm:p-8";
 export default function Home() {
   const { videosData, articlesData } = useContent();
   const navigate = useNavigate();
-  const { series, videos, featured } = videosData;
+  const { series, videos, featured, profile } = videosData;
   const { articles } = articlesData;
   // 文章暂时没有（老李 2026-12 在整理）：不显示文章块，“关于”占满一行
   const hasArticles = articles.length > 0;
 
   const activeSeries = series.filter((item) => videos.some((video) => video.series === item.id));
   const firstVideo = activeSeries.length ? videos.find((video) => video.series === activeSeries[0].id) : undefined;
+  // 视频块里的数据：都从 videos.json 现算（同步脚本每次更新播放、点赞、粉丝数）
+  const stats = [
+    { label: "累计播放", ...totalViews(videos) },
+    { label: profile.fansLabel, value: profile.fansValue, unit: profile.fansUnit },
+    { label: "获赞", ...formatCount(videos.reduce((sum, video) => sum + video.likes, 0)) },
+    { label: "总时长", ...totalDuration(videos) },
+  ];
+
   // 封面用老李挑的“精选”前 4 期
   const stack = featured
     .map((id) => videos.find((video) => video.bvid === id))
@@ -95,14 +103,22 @@ export default function Home() {
               <span className="text-7xl font-light tabular-nums tracking-tight">{videos.length}</span>
               <span className="ml-2 text-lg">期</span>
             </p>
-            <ul className="mt-3 text-sm leading-relaxed text-stone-500">
-              {activeSeries.map((item) => (
-                <li key={item.id}>{item.name}</li>
+            <dl className="mt-7 grid max-w-[16rem] grid-cols-2 gap-x-8 gap-y-5">
+              {stats.map((stat) => (
+                // 数字在上、说明在下：dt 写在前面（HTML 要求），用 flex-col-reverse 倒过来显示
+                <div key={stat.label} className="flex flex-col-reverse">
+                  <dt className="mt-1 text-xs text-stone-500">{stat.label}</dt>
+                  <dd className="text-stone-900">
+                    <span className="text-3xl font-light tabular-nums tracking-tight">{stat.value}</span>
+                    {stat.unit && <span className="ml-1 text-xs text-stone-500">{stat.unit}</span>}
+                  </dd>
+                </div>
               ))}
-            </ul>
+            </dl>
             <span className="mt-8 inline-block text-sm font-medium text-stone-900 group-hover:underline">去看视频 →</span>
 
-            <div aria-hidden className="pointer-events-none absolute bottom-[-2.5rem] right-6 hidden h-60 w-[22rem] sm:block">
+            {/* 宽屏：封面叠成扇形放在右边；窄一些的屏幕放不下，改成数据下面横排三张 */}
+            <div aria-hidden className="pointer-events-none absolute bottom-[-2.5rem] right-1 hidden h-60 w-[22rem] lg:block">
               {stack.map((video, index) => (
                 <img
                   key={video.bvid}
@@ -114,7 +130,7 @@ export default function Home() {
                 />
               ))}
             </div>
-            <div aria-hidden className="mt-8 flex sm:hidden">
+            <div aria-hidden className="mt-8 flex lg:hidden">
               {stack.slice(0, 3).map((video, index) => (
                 <img
                   key={video.bvid}
