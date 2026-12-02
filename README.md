@@ -6,7 +6,7 @@ LetsLearning 的视频与文章聚合站，线上地址：<https://letslearn.ing
 
 - 首页：一句话介绍，加上视频、文章、Skill 三个栏目的入口
 - 视频页（`/videos/`）：B 站视频按系列列成目录（期号、标题、时长），点一期在站内弹出播放器
-- Skill 页（`/skill/`）：准备中，现在是占位页，不让搜索引擎收录
+- Skill 页（`/skill/`）：slow-mo-algo（把算法题做成按空格一步一步演示的讲解网页的 Agent Skill）的介绍页：自动播放的预览、能直接在页面里按空格的两个样例、流程、安装和使用；下载指向 GitHub Release
 - Markdown 文章、分类目录、上一篇/下一篇、图片放大与文章评论（文章目录为空时，导航、首页和文章页都不显示文章；2026-12 文章在重新整理）
 - 视频标题、文章元数据及文章正文全文搜索
 - 极简样式：只有一种白底黑字的样式，没有主题切换、没有动画特效，使用系统字体
@@ -73,16 +73,18 @@ npm run preview
 ```text
 src/
 ├── components/letslearning/  站点组件
-├── content/                  内容类型、加载器与 Context
+├── content/                  内容类型、加载器与 Context；skill.ts 是 Skill 页的数据（版本号、下载地址、样例）
 ├── hooks/                    交互 Hook
 └── pages/                    首页、视频页、Skill 页、文章页与 404
 public/
 ├── content/                  视频 JSON、文章索引和 Markdown
 ├── covers/                   1280px 本地视频封面
 ├── covers-small/             640px 响应式小封面
-└── article-assets/           正文图片
+├── article-assets/           正文图片
+└── skill/slow-mo-algo/       Skill 页的样例网页、预览视频和封面图（skill-demos.mjs 生成，不手改）
 scripts/
 ├── sync-videos.mjs           同步 B 站数据与优化封面
+├── skill-demos.mjs           用 slow-mo-algo 仓库生成 Skill 页的样例和预览
 ├── validate-content.mjs      内容一致性检查
 ├── postbuild.mjs             生成静态入口和 SEO 文件
 └── verify-build.mjs          构建产物验证

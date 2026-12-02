@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { access, readFile, readdir } from "node:fs/promises";
+import { access, readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -34,9 +34,25 @@ const videosPage = await read("videos/index.html");
 assert.match(videosPage, /<title>视频 · LetsLearning<\/title>/);
 assert.match(videosPage, /rel="canonical" href="https:\/\/letslearn\.ing\/videos\/"/);
 
-// Skill 还是占位页：不让搜索引擎收录
+// Skill：slow-mo-algo 的介绍页，可以被收录；样例网页、预览视频、封面图都在（scripts/skill-demos.mjs 生成的）
 const skillPage = await read("skill/index.html");
-assert.match(skillPage, /<meta name="robots" content="noindex,nofollow"/);
+assert.match(skillPage, /<meta name="robots" content="index,follow"/);
+assert.match(skillPage, /<title>slow-mo-algo：按一下空格，演一步 · LetsLearning<\/title>/);
+assert.match(skillPage, /rel="canonical" href="https:\/\/letslearn\.ing\/skill\/"/);
+assert.match(skillPage, /"@type":"SoftwareApplication"/);
+const skillVersion = (await readFile(path.join(root, "src/content/skill.ts"), "utf8")).match(/VERSION = "([\d.]+)"/)?.[1];
+assert.ok(skillVersion, "src/content/skill.ts 里应该有 VERSION");
+assert.ok(skillPage.includes(`releases/download/v${skillVersion}/slow-mo-algo-v${skillVersion}.zip`), "下载地址要和版本号一致");
+for (const demo of ["shortest-path", "climbing-stairs"]) {
+  const demoPath = path.join(dist, "skill/slow-mo-algo", `${demo}.html`);
+  const demoHtml = await readFile(demoPath, "utf8");
+  assert.match(demoHtml, /MIT License/, `${demo}.html 里要有播放器的 MIT 声明`);
+  assert.match(demoHtml, /<meta name="robots" content="noindex">/, `${demo}.html 不单独进搜索引擎`);
+  assert.doesNotMatch(demoHtml, /font-family:"Noto Sans SC";src:url\(data:/, `${demo}.html 不该再嵌 Noto Sans SC`);
+  assert.ok((await stat(demoPath)).size < 6 * 1024 * 1024, `${demo}.html 应该小于 6 MB`);
+  await access(path.join(dist, "skill/slow-mo-algo", `${demo}.mp4`));
+  await access(path.join(dist, "skill/slow-mo-algo", `${demo}.jpg`));
+}
 
 // 文章可以暂时为空：有文章时检查文章页，没有时文章页不该生成
 const hasArticles = articlesData.articles.length > 0;
@@ -68,7 +84,7 @@ const sitemap = await read("sitemap.xml");
 for (const article of articlesData.articles) assert.match(sitemap, new RegExp(`/articles/${article.slug}/`));
 assert.match(sitemap, /\/videos\//);
 if (!hasArticles) assert.doesNotMatch(sitemap, /\/articles\//);
-assert.doesNotMatch(sitemap, /\/skill\//);
+assert.match(sitemap, /<loc>https:\/\/letslearn\.ing\/skill\/<\/loc>/);
 await access(path.join(dist, ".nojekyll"));
 
 console.log(`构建验证通过：首页、视频页、Skill 页、${articlesData.articles.length} 篇文章的入口及站点元数据完整`);

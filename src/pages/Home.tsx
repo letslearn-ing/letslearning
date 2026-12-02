@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router";
 import Seo from "../components/letslearning/Seo";
 import { useContent } from "../content/ContentContext";
+import { demoAsset, slowMoAlgo } from "../content/skill";
 import type { Video } from "../content/types";
 import { episodeNumber, formatCount, smallCover, totalDuration, totalViews } from "../content/videoAssets";
 
@@ -164,11 +165,20 @@ export default function Home() {
             </Link>
           )}
 
-          {/* Skill：还没有内容，虚线框里只写“准备中” */}
-          <div className={`flex min-h-[10rem] flex-col border border-dashed border-stone-300 ${tile}`}>
+          {/* Skill：slow-mo-algo，样例里的一帧当缩略图 */}
+          <Link to="/skill" className={`group flex flex-col bg-stone-100 hover:bg-stone-200/70 ${tile}`}>
             <p className="text-sm font-medium text-stone-500">Skill</p>
-            <p className="mt-auto pt-8 text-3xl font-semibold tracking-tight text-stone-900">准备中</p>
-          </div>
+            <p className="mt-4 text-3xl font-semibold tracking-tight text-stone-900">{slowMoAlgo.name}</p>
+            <p className="mt-3 text-sm leading-relaxed text-stone-500">把一道算法题，做成按空格一步一步演示的讲解网页。</p>
+            <img
+              src={demoAsset(slowMoAlgo.demos[0].id, "jpg")}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="mt-6 aspect-video w-full rounded-xl object-cover shadow-[0_12px_30px_-14px_rgba(0,0,0,0.45)] ring-1 ring-black/5"
+            />
+            <span className="mt-auto pt-6 text-sm font-medium text-stone-900 group-hover:underline">去看看 →</span>
+          </Link>
 
           {/* 关于：黑底，三条原则 */}
           <div className={`bg-stone-900 text-white ${hasArticles ? "md:col-span-2" : "md:col-span-3"} ${tile}`}>

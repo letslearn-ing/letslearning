@@ -110,15 +110,33 @@ async function main() {
     })
   );
 
-  // Skill 还在准备（作者 2026-12）：先放占位页，不让搜索引擎收录，也不进 sitemap；有内容后去掉 noIndex 并加进 sitemap
+  // Skill：slow-mo-algo 的介绍页（2026-12-02）。标题和简介和 src/pages/SkillPage.tsx 里的一样，改的话两边一起改
+  const skillSource = await readFile(path.join(ROOT, "src/content/skill.ts"), "utf8");
+  const skillVersion = skillSource.match(/VERSION = "([\d.]+)"/)?.[1];
+  if (!skillVersion) throw new Error("src/content/skill.ts 里找不到 VERSION");
+  const skillDescription =
+    "slow-mo-algo 是一个免费的 Agent Skill：把一道算法题交给 AI 编程助手，做出按空格一步一步演示的讲解网页，代码跑过验证。MIT 许可。";
   await writeRoute(
     "/skill/",
     createPageHtml(template, {
-      title: "Skill",
-      description: "LetsLearning 的 Skill，准备中。",
+      title: "slow-mo-algo：按一下空格，演一步",
+      description: skillDescription,
       pathname: "/skill/",
-      noIndex: true,
-      fallback: { title: "Skill", description: "准备中", href: "/" },
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        name: "slow-mo-algo",
+        applicationCategory: "DeveloperApplication",
+        operatingSystem: "macOS, Windows, Linux",
+        softwareVersion: skillVersion,
+        license: "https://opensource.org/licenses/MIT",
+        downloadUrl: `https://github.com/letslearn-ing/slow-mo-algo/releases/download/v${skillVersion}/slow-mo-algo-v${skillVersion}.zip`,
+        url: `${SITE_URL}/skill/`,
+        description: skillDescription,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "CNY" },
+        author: { "@type": "Organization", name: SITE_NAME, url: `${SITE_URL}/` },
+      },
+      fallback: { title: "slow-mo-algo", description: skillDescription, href: "/" },
     })
   );
 
@@ -180,6 +198,7 @@ async function main() {
   const urls = [
     "/",
     "/videos/",
+    "/skill/",
     ...(hasArticles ? ["/articles/", ...articlesData.articles.map((article) => `/articles/${article.slug}/`)] : []),
   ];
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
