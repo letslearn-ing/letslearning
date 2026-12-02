@@ -14,6 +14,16 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* 版心：一直随窗口变宽，不封顶。窄一些时两边各留窗口宽的 4%（至少 16px）；
+   窗口超过约 1500px 以后留白加得快一些（版心 = 窗口的 60% + 480px）：1920 宽时 1632，2560 宽时 2016。
+   导航、页脚和各页的内容都用它，左右边缘对齐。 */
+@layer components {
+  .ll-container {
+    width: min(100% - 2 * max(1rem, 4vw), 60vw + 30rem);
+    margin-inline: auto;
+  }
+}
+
 /* 放在 base 层：单个元素上的 outline-none（如搜索输入框）可以覆盖它 */
 @layer base {
   :focus-visible {

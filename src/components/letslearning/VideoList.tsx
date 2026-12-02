@@ -22,7 +22,7 @@ export default function VideoList({ onPlay }: Props) {
   );
 
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6">
+    <div className="ll-container">
       {groups.map(({ series: item, list }, index) => {
         const duration = totalDuration(list);
         const views = totalViews(list);
@@ -62,9 +62,9 @@ export default function VideoList({ onPlay }: Props) {
               </dl>
             </div>
 
-            <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2">
+            <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-4">
               {list.map((video, position) => (
-                <li key={video.bvid} className={position === 0 && largeFirst ? "sm:col-span-2" : ""}>
+                <li key={video.bvid} className={position === 0 && largeFirst ? "sm:col-span-2 xl:row-span-2" : ""}>
                   <EpisodeCard video={video} onPlay={onPlay} first={position === 0} large={position === 0 && largeFirst} />
                 </li>
               ))}

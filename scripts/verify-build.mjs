@@ -37,7 +37,7 @@ assert.match(videosPage, /rel="canonical" href="https:\/\/letslearn\.ing\/videos
 // Skill：slow-mo-algo 的介绍页，可以被收录；样例网页、预览视频、封面图都在（scripts/skill-demos.mjs 生成的）
 const skillPage = await read("skill/index.html");
 assert.match(skillPage, /<meta name="robots" content="index,follow"/);
-assert.match(skillPage, /<title>slow-mo-algo：按一下空格，演一步 · LetsLearning<\/title>/);
+assert.match(skillPage, /<title>slow-mo-algo：按一下，演一步 · LetsLearning<\/title>/);
 assert.match(skillPage, /rel="canonical" href="https:\/\/letslearn\.ing\/skill\/"/);
 assert.match(skillPage, /"@type":"SoftwareApplication"/);
 const skillVersion = (await readFile(path.join(root, "src/content/skill.ts"), "utf8")).match(/VERSION = "([\d.]+)"/)?.[1];

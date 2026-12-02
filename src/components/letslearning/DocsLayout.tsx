@@ -74,7 +74,7 @@ export default function DocsLayout({ activeSlug, children }: DocsLayoutProps) {
   const activeTitle = articles.find((article) => article.slug === activeSlug)?.title;
 
   return (
-    <div className="mx-auto flex max-w-5xl px-4 sm:px-6">
+    <div className="ll-container flex">
       <nav
         ref={sidebarRef}
         aria-label="文章目录"

@@ -131,7 +131,7 @@ async function record(chrome, demo) {
   await send("Page.navigate", { url: `file://${path.join(OUT, `${demo.id}.html`)}` });
   for (let k = 0; k < 300 && !(await js("!!window.__sma")); k++) await wait(100);
   if (!(await js("!!window.__sma"))) fail(`${demo.id}：网页没有准备好`);
-  // 一共几句、要按几下：src/content/skill.ts 的 demos 里写的要和这里一致
+  // 一共几句、要按几下（打印出来核对用）
   console.log(`${demo.id}：${await js("__sma.sentences")} 句，要按 ${await js("__sma.count")} 下`);
 
   const [first, last] = demo.clip;

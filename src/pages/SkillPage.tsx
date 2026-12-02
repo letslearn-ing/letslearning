@@ -4,7 +4,7 @@ import SkillDemo from "../components/letslearning/SkillDemo";
 import { slowMoAlgo } from "../content/skill";
 
 // 页面标题和简介：scripts/postbuild.mjs 生成静态入口时用同样的两句，改的话两边一起改
-const TITLE = "slow-mo-algo：按一下空格，演一步";
+const TITLE = "slow-mo-algo：按一下，演一步";
 const DESCRIPTION =
   "slow-mo-algo 是一个免费的 Agent Skill：把一道算法题交给 AI 编程助手，做出按空格一步一步演示的讲解网页，代码跑过验证。MIT 许可。";
 
@@ -49,9 +49,38 @@ const keys = [
 const link =
   "font-medium text-stone-900 underline decoration-stone-300 underline-offset-[6px] transition-colors hover:decoration-stone-900";
 
+interface ReleaseAsset {
+  name: string;
+  download_count: number;
+}
+
+/**
+ * 下载次数：从 GitHub 读每个版本 Releases 里 zip 的下载次数，加起来（不含 git clone 和 GitHub 自动生成的源码包）。
+ * 读不到（网络不好、超过每小时 60 次）就不显示。
+ */
+function useDownloadCount(api: string) {
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(api, { headers: { Accept: "application/vnd.github+json" }, signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
+      .then((releases: { assets: ReleaseAsset[] }[]) => {
+        const total = releases
+          .flatMap((release) => release.assets)
+          .filter((asset) => /^slow-mo-algo-v[\d.]+\.zip$/.test(asset.name))
+          .reduce((sum, asset) => sum + asset.download_count, 0);
+        setCount(total);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [api]);
+  return count;
+}
+
 /** Skill：slow-mo-algo 的介绍页。版本号、下载地址、样例在 src/content/skill.ts。 */
 export default function SkillPage() {
-  const { name, version, released, repo, download, changelog, demos } = slowMoAlgo;
+  const { name, version, released, repo, download, changelog, demos, releasesApi } = slowMoAlgo;
+  const downloads = useDownloadCount(releasesApi);
 
   return (
     <>
@@ -75,16 +104,16 @@ export default function SkillPage() {
         }}
       />
 
-      <section className="mx-auto max-w-5xl px-4 pt-16 sm:px-6 sm:pt-24">
+      <section className="ll-container pt-16 sm:pt-24">
         <p className="text-sm font-medium text-stone-500">
           Skill · {name} · v{version}
         </p>
-        <h1 className="mt-4 text-5xl font-semibold leading-[1.1] tracking-tight text-stone-900 sm:text-7xl">
-          按一下空格，
+        <h1 className="mt-4 text-6xl font-semibold leading-[1.08] tracking-tight text-stone-900 sm:text-8xl 2xl:text-9xl">
+          按一下，
           <br />
           演一步。
         </h1>
-        <p className="mt-7 max-w-2xl text-lg leading-relaxed text-stone-500">
+        <p className="mt-7 max-w-2xl text-pretty text-lg leading-relaxed text-stone-500 2xl:max-w-3xl 2xl:text-xl">
           {name} 是一个 Agent Skill。把一道算法题交给 Claude Code、Codex 这类 AI
           编程助手，它会照着做讲解视频的流程，做出一个讲解网页：字幕一句一句出来，每按一次空格，画面就演一个动作，最后给出跑过验证的代码。
         </p>
@@ -98,34 +127,37 @@ export default function SkillPage() {
             </svg>
             下载 v{version}
           </a>
-          <a href={repo} target="_blank" rel="noreferrer" className={`text-sm ${link}`}>
-            GitHub 上看源码 →
+          <a href={repo} target="_blank" rel="noreferrer" className="group block">
+            <span className="text-sm font-medium text-stone-900 underline decoration-stone-300 underline-offset-[6px] transition-colors group-hover:decoration-stone-900">
+              GitHub 上看源码 →
+            </span>
+            <span className="mt-2 block text-xs text-stone-500">觉得有用，点个 Star ★ 支持一下</span>
           </a>
         </div>
         <p className="mt-6 text-xs text-stone-400">
-          免费 · MIT 许可 · {released} 发布 · 支持 Claude Code、Codex、GitHub Copilot 等
+          免费 · MIT 许可 · {released} 发布{downloads !== null && ` · 已下载 ${downloads.toLocaleString("zh-CN")} 次`} · 支持 Claude Code、Codex、GitHub Copilot 等
         </p>
       </section>
 
-      <section aria-label="样例" className="mx-auto mt-14 max-w-6xl px-4 sm:mt-20 sm:px-6">
+      <section aria-label="样例" className="ll-container mt-14 sm:mt-20">
         <SkillDemo demos={demos} />
       </section>
 
-      {/* 流程：像做一期视频那样，一遍一遍来；用户只确认两次 */}
+      {/* 流程：像做一期视频那样，逐步拆解；用户只确认两次 */}
       <section
         aria-labelledby="skill-flow"
-        className="mx-auto mt-24 grid max-w-5xl gap-10 px-4 sm:mt-32 sm:px-6 lg:grid-cols-[15rem_1fr] lg:gap-16"
+        className="ll-container mt-24 grid gap-10 sm:mt-32 lg:grid-cols-[15rem_1fr] lg:gap-16"
       >
         <div>
           <p className="text-sm font-medium text-stone-500">怎么做出来的</p>
           <h2 id="skill-flow" className="mt-3 text-2xl font-semibold leading-snug tracking-tight text-stone-900">
             像做一期视频那样，
             <br />
-            一遍一遍来。
+            逐步拆解。
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-stone-500">每一遍做完都要过检查，没过就不往下走。整个过程你只用确认两次。</p>
         </div>
-        <ol className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
+        <ol className="grid gap-x-10 gap-y-9 sm:grid-cols-2 2xl:grid-cols-3 min-[1800px]:grid-cols-4">
           {steps.map((step, index) => (
             <li key={step.title} className="flex gap-5">
               <span className="w-10 shrink-0 text-3xl font-light tabular-nums leading-none text-stone-300">
@@ -146,7 +178,7 @@ export default function SkillPage() {
       </section>
 
       {/* 讲法：七段 + 每个数都有出处 */}
-      <section aria-label="讲法" className="mx-auto mt-24 grid max-w-5xl gap-4 px-4 sm:mt-32 sm:px-6 md:grid-cols-5">
+      <section aria-label="讲法" className="ll-container mt-24 grid gap-4 sm:mt-32 md:grid-cols-5">
         <div className="rounded-3xl bg-stone-100 p-7 sm:p-8 md:col-span-2">
           <p className="text-sm font-medium text-stone-500">讲解分七段</p>
           <ol className="mt-6 space-y-2">
@@ -199,7 +231,7 @@ export default function SkillPage() {
       {/* 安装 */}
       <section
         aria-labelledby="skill-install"
-        className="mx-auto mt-24 grid max-w-5xl gap-10 px-4 sm:mt-32 sm:px-6 lg:grid-cols-[15rem_1fr] lg:gap-16"
+        className="ll-container mt-24 grid gap-10 sm:mt-32 lg:grid-cols-[15rem_1fr] lg:gap-16"
       >
         <div>
           <p className="text-sm font-medium text-stone-500">安装</p>
@@ -287,7 +319,7 @@ export default function SkillPage() {
       {/* 使用 */}
       <section
         aria-labelledby="skill-use"
-        className="mx-auto mt-24 grid max-w-5xl gap-10 px-4 sm:mt-32 sm:px-6 lg:grid-cols-[15rem_1fr] lg:gap-16"
+        className="ll-container mt-24 grid gap-10 sm:mt-32 lg:grid-cols-[15rem_1fr] lg:gap-16"
       >
         <div>
           <p className="text-sm font-medium text-stone-500">使用</p>
@@ -320,7 +352,7 @@ export default function SkillPage() {
         </div>
       </section>
 
-      <section className="mx-auto mt-24 max-w-5xl px-4 sm:mt-32 sm:px-6">
+      <section className="ll-container mt-24 sm:mt-32">
         <p className="flex flex-wrap gap-x-5 gap-y-2 text-xs leading-relaxed text-stone-400">
           <span>
             {name} v{version} · {released} 发布

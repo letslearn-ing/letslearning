@@ -24,7 +24,7 @@ export default function Nav({ onOpenSearch }: Props) {
 
   return (
     <header>
-      <div className="mx-auto flex h-16 max-w-5xl items-center gap-4 px-4 sm:gap-10 sm:px-6">
+      <div className="ll-container flex h-16 items-center gap-4 sm:gap-10">
         <Link to="/" className="shrink-0 text-[15px] font-semibold text-stone-900">
           LetsLearning
         </Link>

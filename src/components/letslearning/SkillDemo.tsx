@@ -157,7 +157,6 @@ export default function SkillDemo({ demos }: Props) {
           点画面开始：<Key>空格</Key> 或 <Key>→</Key> 下一个动作，<Key>←</Key> 退回，<Key>P</Key> 自动演完这一句。
         </span>
         <span className="md:hidden">样例网页是按电脑屏幕做的，在电脑上打开这一页，可以自己一步一步按。</span>
-        这个样例一共 {demo.sentences} 句字幕，要按 {demo.presses} 下。
       </p>
     </div>
   );

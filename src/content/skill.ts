@@ -10,9 +10,6 @@ export interface SkillDemo {
   id: string;
   title: string;
   topic: string;
-  /** 一共几句字幕、要按几下（从生成的网页里数的） */
-  sentences: number;
-  presses: number;
 }
 
 export const slowMoAlgo = {
@@ -22,9 +19,11 @@ export const slowMoAlgo = {
   repo: REPO,
   download: `${REPO}/releases/download/v${VERSION}/slow-mo-algo-v${VERSION}.zip`,
   changelog: `${REPO}/blob/main/CHANGELOG.md`,
+  /** 下载次数从这里读：GitHub 的接口，不用登录、允许网页直接读（每个访客每小时 60 次） */
+  releasesApi: "https://api.github.com/repos/letslearn-ing/slow-mo-algo/releases?per_page=100",
   demos: [
-    { id: "shortest-path", title: "快递站到各村的最短距离", topic: "最短路 · Dijkstra", sentences: 66, presses: 169 },
-    { id: "climbing-stairs", title: "爬楼梯", topic: "动态规划", sentences: 51, presses: 81 },
+    { id: "shortest-path", title: "快递站到各村的最短距离", topic: "最短路 · Dijkstra" },
+    { id: "climbing-stairs", title: "爬楼梯", topic: "动态规划" },
   ] satisfies SkillDemo[],
 };
 

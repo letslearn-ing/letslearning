@@ -119,7 +119,7 @@ async function main() {
   await writeRoute(
     "/skill/",
     createPageHtml(template, {
-      title: "slow-mo-algo：按一下空格，演一步",
+      title: "slow-mo-algo：按一下，演一步",
       description: skillDescription,
       pathname: "/skill/",
       jsonLd: {

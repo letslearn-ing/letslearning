@@ -45,10 +45,10 @@ export default function VideosPage() {
         description={`LetsLearning 的全部视频：${videosData.series.map((series) => series.name).join("、")}，点一期在站内播放。`}
         path="/videos/"
       />
-      <section className="mx-auto max-w-5xl px-4 pt-16 sm:px-6 sm:pt-24">
+      <section className="ll-container pt-16 sm:pt-24">
         <p className="text-sm font-medium text-stone-500">视频</p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-stone-900 sm:text-6xl">一期一期，慢慢来。</h1>
-        <p className="mt-5 max-w-xl text-base leading-relaxed text-stone-500 sm:text-lg">
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-stone-900 sm:text-6xl 2xl:text-7xl">一期一期，慢慢来。</h1>
+        <p className="mt-5 max-w-xl text-pretty text-base leading-relaxed text-stone-500 sm:text-lg">
           {videosData.series.filter((series) => videos.some((video) => video.series === series.id)).length} 个系列，
           {videos.length} 期，不预设任何基础。点开任意一期，就在这里看。
         </p>
@@ -56,7 +56,7 @@ export default function VideosPage() {
       {videos.length > 0 ? (
         <VideoList onPlay={setPlaying} />
       ) : (
-        <p className="mx-auto mt-16 max-w-5xl px-4 text-sm text-stone-500 sm:px-6">暂时没有视频。</p>
+        <p className="ll-container mt-16 text-sm text-stone-500">暂时没有视频。</p>
       )}
       {playing && <PlayerModal video={playing} onClose={closePlayer} />}
     </>
