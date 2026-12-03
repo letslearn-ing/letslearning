@@ -1,8 +1,16 @@
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Link, useLocation } from "react-router";
 import { useContentState } from "../../content/ContentContext";
 
 const BILIBILI_SPACE = "https://space.bilibili.com/25488437";
+
+// 版面宽度记在 <html data-layout>（index.html 里那段脚本在页面画出来之前设好）；切换时发这个事件，按钮跟着变
+const LAYOUT_EVENT = "ll-layout-change";
+function subscribeLayout(onChange: () => void) {
+  window.addEventListener(LAYOUT_EVENT, onChange);
+  return () => window.removeEventListener(LAYOUT_EVENT, onChange);
+}
+const isWideLayout = () => document.documentElement.dataset.layout === "wide";
 
 interface Props {
   onOpenSearch: () => void;
@@ -22,11 +30,11 @@ export default function Nav({ onOpenSearch }: Props) {
   // 文章暂时没有时（作者 2026-12 在整理）不显示“文章”
   const { content } = useContentState();
   const visibleLinks = links.filter((link) => link.to !== "/articles" || Boolean(content?.articlesData.articles.length));
-  // 版面宽度：默认是原来的 1024 宽；点“加宽”换成随窗口变宽的宽版，记在本机（index.html 里那段脚本在页面画出来之前读它）
-  const [wide, setWide] = useState(() => document.documentElement.dataset.layout === "wide");
+  // 版面宽度：默认是原来的 1024 宽；点“加宽”换成随窗口变宽的宽版，记在本机（index.html 里那段脚本在页面画出来之前读它）。
+  // 构建时预渲染没有浏览器，按钮先按默认宽度画；浏览器接管以后按本机记的更新（版面本身一开始就是对的，只是按钮的图标）
+  const wide = useSyncExternalStore(subscribeLayout, isWideLayout, () => false);
   const toggleWide = () => {
     const next = !wide;
-    setWide(next);
     if (next) document.documentElement.dataset.layout = "wide";
     else delete document.documentElement.dataset.layout;
     try {
@@ -35,6 +43,7 @@ export default function Nav({ onOpenSearch }: Props) {
     } catch {
       // 浏览器不让存（比如隐私模式）：这一次照样切换，只是下次不记得
     }
+    window.dispatchEvent(new Event(LAYOUT_EVENT));
   };
 
   return (

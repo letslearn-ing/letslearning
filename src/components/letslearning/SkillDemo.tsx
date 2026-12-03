@@ -1,19 +1,21 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { demoAsset, type SkillDemo as Demo } from "../../content/skill";
+import { useInBrowser } from "../../hooks/useInBrowser";
 
 interface Props {
   demos: Demo[];
 }
 
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+function subscribeReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+/** 系统设了“减少动态效果”没有。构建时预渲染没有浏览器，先当没设；浏览器接管以后按系统设置更新 */
 function usePrefersReducedMotion() {
-  const [reduce, setReduce] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onChange = () => setReduce(query.matches);
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-  }, []);
-  return reduce;
+  return useSyncExternalStore(subscribeReducedMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => false);
 }
 
 /**
@@ -28,15 +30,18 @@ export default function SkillDemo({ demos }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const reduceMotion = usePrefersReducedMotion();
-  const canFullscreen = typeof document !== "undefined" && Boolean(document.fullscreenEnabled);
+  // 全屏按钮只在浏览器接管以后、浏览器支持全屏时才画（预渲染的 HTML 里没有它）
+  const canFullscreen = useInBrowser() && Boolean(document.fullscreenEnabled);
   const demo = demos[index];
 
-  // 预览静音自动循环播放；系统设置了“减少动态效果”时不自动播
+  // 预览静音自动循环播放；系统设置了“减少动态效果”时不自动播。
+  // 接管预渲染的页面时，先按“没设”跑一遍、马上再按系统设置跑一遍，所以设了的要停下来，不能只是不播
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
     video.muted = true;
-    if (!reduceMotion) video.play().catch(() => {});
+    if (reduceMotion) video.pause();
+    else video.play().catch(() => {});
   }, [demo.id, live, reduceMotion]);
 
   // 样例网页一打开就把键盘交给它，空格直接能用

@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
@@ -27,7 +27,7 @@ function replaceMeta(html, attribute, key, value) {
   return html.replace("</head>", `    ${tag}\n  </head>`);
 }
 
-function createPageHtml(template, { title, description, pathname, type = "website", noIndex = false, jsonLd, fallback }) {
+function createPageHtml(template, { title, description, pathname, type = "website", noIndex = false, jsonLd, fallback, body }) {
   const pageTitle = title.includes(SITE_NAME) ? title : `${title} · ${SITE_NAME}`;
   const url = new URL(pathname, SITE_URL).href;
   let html = template.replace(/<title>.*?<\/title>/, `<title>${escapeHtml(pageTitle)}</title>`);
@@ -46,7 +46,15 @@ function createPageHtml(template, { title, description, pathname, type = "websit
 
   if (jsonLd) {
     const serialized = JSON.stringify(jsonLd).replaceAll("<", "\\u003c");
-    html = html.replace("</head>", `    <script type="application/ld+json">${serialized}</script>\n  </head>`);
+    // 页面自己也带结构化数据的（首页、Skill 页），浏览器接管后 src/components/letslearning/Seo.tsx 按这个 id 把这份换掉，不会有两份
+    html = html.replace("</head>", `    <script type="application/ld+json" id="ll-static-jsonld">${serialized}</script>\n  </head>`);
+  }
+
+  // 预渲染的正文（src/entry-server.ts 画的）：打开就看得到，不运行 JavaScript 的爬虫也读得到；有了它就不用 noscript 的简介了
+  if (body) {
+    if (!html.includes('<div id="root"></div>')) throw new Error("模板里找不到 <div id=\"root\"></div>");
+    // data-prerendered：这是哪一页画的，src/main.tsx 核对地址对得上才接管
+    return html.replace('<div id="root"></div>', () => `<div id="root" data-prerendered="${escapeHtml(pathname)}">${body}</div>`);
   }
 
   if (fallback) {
@@ -71,6 +79,10 @@ async function main() {
     await readFile(path.join(ROOT, "public/content/articles/index.json"), "utf8")
   );
   const videosData = JSON.parse(await readFile(path.join(ROOT, "public/content/videos.json"), "utf8"));
+  const site = JSON.parse(await readFile(path.join(ROOT, "public/content/site.json"), "utf8"));
+  // 预渲染：package.json 的 build 先用 vite build --ssr 把 src/entry-server.ts 打包到 dist-ssr/（不发布），这里用它把每页画成 HTML
+  const { renderPage } = await import(pathToFileURL(path.join(ROOT, "dist-ssr/entry-server.js")).href);
+  const render = (pathname) => renderPage(pathname, { videosData, articlesData, site });
 
   const homeDescription =
     "LetsLearning —— 把复杂，讲清楚。编程知识、原理科普与实用工具，从 0 开始，一步一步。";
@@ -78,6 +90,7 @@ async function main() {
     title: "LetsLearning · 把复杂，讲清楚",
     description: homeDescription,
     pathname: "/",
+    body: await render("/"),
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "WebSite",
@@ -106,7 +119,7 @@ async function main() {
         url: `${SITE_URL}/videos/`,
         description: videosDescription,
       },
-      fallback: { title: "视频", description: videosDescription, href: "/" },
+      body: await render("/videos/"),
     })
   );
 
@@ -136,7 +149,7 @@ async function main() {
         offers: { "@type": "Offer", price: "0", priceCurrency: "CNY" },
         author: { "@type": "Organization", name: SITE_NAME, url: `${SITE_URL}/` },
       },
-      fallback: { title: "slow-mo-algo", description: skillDescription, href: "/" },
+      body: await render("/skill/"),
     })
   );
 
@@ -212,7 +225,9 @@ async function main() {
   );
   await writeFile(path.join(DIST, ".nojekyll"), "", "utf8");
 
-  console.log(`已生成 ${3 + (hasArticles ? articlesData.articles.length + 1 : 0)} 个可直达页面、404、robots.txt 与 sitemap.xml`);
+  console.log(
+    `已生成 ${3 + (hasArticles ? articlesData.articles.length + 1 : 0)} 个可直达页面（首页、视频页、Skill 页预渲染了正文）、404、robots.txt 与 sitemap.xml`
+  );
 }
 
 await main();

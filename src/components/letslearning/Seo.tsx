@@ -63,6 +63,8 @@ export default function Seo({
     const scriptId = "ll-page-jsonld";
     document.getElementById(scriptId)?.remove();
     if (jsonLdText) {
+      // 构建时写进页面的那份（scripts/postbuild.mjs）换成这份，页面里不留两份；页面自己不带的，构建时那份留着
+      document.getElementById("ll-static-jsonld")?.remove();
       const script = document.createElement("script");
       script.id = scriptId;
       script.type = "application/ld+json";

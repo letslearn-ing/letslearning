@@ -43,6 +43,27 @@ export async function loadAllMarkdown(data: ArticlesData): Promise<Map<string, s
   return new Map(markdownCache);
 }
 
+/**
+ * 把读到的三个文件整理成页面用的内容：文章按栏目和顺序排好，藏起来的视频去掉。
+ * 浏览器里（loadSiteContent）和构建时预渲染（src/entry-server.ts）都用这一个，两边画出来的才一样。
+ */
+export function prepareContent(videosData: VideosData, articlesData: ArticlesData, site: SiteConfig): Content {
+  const categoryOrder = new Map(articlesData.categories.map((category, index) => [category, index]));
+  const articles = [...articlesData.articles].sort(
+    (left, right) =>
+      (categoryOrder.get(left.category) ?? Number.MAX_SAFE_INTEGER) -
+        (categoryOrder.get(right.category) ?? Number.MAX_SAFE_INTEGER) ||
+      left.order - right.order
+  );
+  const videos = videosData.videos.filter((video) => !video.hidden);
+
+  return {
+    videosData: { ...videosData, videos },
+    articlesData: { ...articlesData, articles },
+    site,
+  };
+}
+
 /** 加载站点内容。模块级 Promise 可避免 StrictMode 下重复请求。 */
 export function loadSiteContent(): Promise<Content> {
   if (contentPending) return contentPending;
@@ -57,22 +78,7 @@ export function loadSiteContent(): Promise<Content> {
       })
     ),
   ])
-    .then(([videosData, articlesData, site]) => {
-      const categoryOrder = new Map(articlesData.categories.map((category, index) => [category, index]));
-      const articles = [...articlesData.articles].sort(
-        (left, right) =>
-          (categoryOrder.get(left.category) ?? Number.MAX_SAFE_INTEGER) -
-            (categoryOrder.get(right.category) ?? Number.MAX_SAFE_INTEGER) ||
-          left.order - right.order
-      );
-      const videos = videosData.videos.filter((video) => !video.hidden);
-
-      return {
-        videosData: { ...videosData, videos },
-        articlesData: { ...articlesData, articles },
-        site,
-      };
-    })
+    .then(([videosData, articlesData, site]) => prepareContent(videosData, articlesData, site))
     .catch((error: unknown) => {
       contentPending = null;
       throw error;

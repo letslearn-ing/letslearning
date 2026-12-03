@@ -1,11 +1,19 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { ContentContext, type ContentState } from "./ContentContext";
 import { loadSiteContent } from "./loaders";
+import type { Content } from "./types";
 
-export default function ContentProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<ContentState>({ content: null, error: null });
+interface Props {
+  children: ReactNode;
+  /** 构建时预渲染、浏览器接管预渲染的页面时，内容已经读好了，直接用，不再读一遍 */
+  initialContent?: Content;
+}
+
+export default function ContentProvider({ children, initialContent }: Props) {
+  const [state, setState] = useState<ContentState>({ content: initialContent ?? null, error: null });
 
   useEffect(() => {
+    if (initialContent) return;
     let active = true;
 
     loadSiteContent()
@@ -23,7 +31,7 @@ export default function ContentProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialContent]);
 
   return <ContentContext.Provider value={state}>{children}</ContentContext.Provider>;
 }

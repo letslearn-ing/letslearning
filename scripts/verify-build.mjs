@@ -42,6 +42,29 @@ const videosPage = await read("videos/index.html");
 assert.match(videosPage, /<title>视频 · LetsLearning<\/title>/);
 assert.match(videosPage, /rel="canonical" href="https:\/\/letslearn\.ing\/videos\/"/);
 
+// 预渲染（src/entry-server.ts，scripts/postbuild.mjs 写进去的）：正文直接在 HTML 里、在该在的位置，
+// 不运行 JavaScript 也看得到；不能是“正在加载…”，也不能藏起来等脚本换上（React 把大块拆开时会这样）
+const escapeText = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+const rootOf = (html) => html.slice(html.indexOf('<div id="root"'), html.lastIndexOf("</body>"));
+for (const [entry, html] of [["index.html", home], ["videos/index.html", videosPage], ["skill/index.html", await read("skill/index.html")]]) {
+  const body = rootOf(html);
+  assert.doesNotMatch(body, /^<div id="root"><\/div>/, `${entry} 的正文应该预渲染进 HTML`);
+  const route = entry === "index.html" ? "/" : `/${entry.replace(/index\.html$/, "")}`;
+  assert.ok(body.startsWith(`<div id="root" data-prerendered="${route}">`), `${entry} 要记着是哪一页画的（${route}），浏览器核对地址用`);
+  assert.match(body, /<h1[ >]/, `${entry} 的预渲染正文里要有标题`);
+  assert.ok(!body.includes("正在加载"), `${entry} 的预渲染正文不该是“正在加载…”`);
+  assert.doesNotMatch(body, /<template|<div hidden/, `${entry} 的正文不该藏起来等脚本换上`);
+  assert.doesNotMatch(body, /<noscript>/, `${entry} 预渲染了正文，不用 noscript`);
+  assert.equal((html.match(/application\/ld\+json/g) ?? []).length, 1, `${entry} 只该有一份结构化数据`);
+}
+const visibleVideos = JSON.parse(await readFile(path.join(root, "public/content/videos.json"), "utf8")).videos.filter((video) => !video.hidden);
+for (const video of visibleVideos) {
+  assert.ok(rootOf(videosPage).includes(escapeText(video.title)), `视频页的预渲染正文里要有《${video.title}》`);
+}
+assert.ok(rootOf(home).includes("讲清楚"), "首页的预渲染正文里要有标语");
+// 404 不预渲染：任何不存在的地址都用它，地址不一样，浏览器里照旧现画
+assert.match(await read("404.html"), /<div id="root"><\/div>/);
+
 // Skill：slow-mo-algo 的介绍页，可以被收录；样例网页、预览视频、封面图都在（scripts/skill-demos.mjs 生成的）
 const skillPage = await read("skill/index.html");
 assert.match(skillPage, /<meta name="robots" content="index,follow"/);

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { useContentState } from "../../content/ContentContext";
+import { useInBrowser } from "../../hooks/useInBrowser";
 
 const CURRENT_YEAR = new Date().getFullYear();
 /** 不蒜子这么久没回应，就当这次没读到 */
@@ -65,13 +66,16 @@ export default function Footer() {
   // 内容未就绪时 Footer 也会渲染（加载页），此时不显示统计
   const { content } = useContentState();
   const provider = content?.site.analytics.provider ?? "none";
+  // 统计等浏览器接管以后再加载：构建时预渲染不去请求不蒜子，预渲染的 HTML 里也没有这一行
+  const inBrowser = useInBrowser();
   // 本机预览不加载统计：不蒜子按域名计数，localhost 是全世界所有本机网站的总数，也不该把开发时的访问算进去
-  const local = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  const local = inBrowser && ["localhost", "127.0.0.1"].includes(window.location.hostname);
   return (
     <footer className="mt-28">
       <div className="ll-container flex flex-col gap-1 pb-10 text-xs leading-relaxed text-stone-400 sm:flex-row sm:justify-between sm:gap-6 sm:px-6">
-        <p>© {CURRENT_YEAR} LetsLearning · 视频托管于哔哩哔哩 · 微信公众号「LetsLearning」</p>
-        {provider === "busuanzi" && !local && <BusuanziStats />}
+        {/* 年份是构建那天的；跨年后、下一次构建之前，浏览器里的年份和预渲染的不一样，不算出错 */}
+        <p suppressHydrationWarning>© {CURRENT_YEAR} LetsLearning · 视频托管于哔哩哔哩 · 微信公众号「LetsLearning」</p>
+        {provider === "busuanzi" && inBrowser && !local && <BusuanziStats />}
       </div>
     </footer>
   );

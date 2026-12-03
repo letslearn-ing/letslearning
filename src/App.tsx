@@ -4,9 +4,12 @@ import Nav from "./components/letslearning/Nav";
 import Footer from "./components/letslearning/Footer";
 import ContentProvider from "./content/ContentProvider";
 import { useContentState } from "./content/ContentContext";
+import type { Content } from "./content/types";
 
 // 首页是首要入口：在根路径尽早请求代码块，同时避免文章直达时下载首页代码。
-const initialHome = window.location.pathname === "/" ? import("./pages/Home") : null;
+// 构建时在 Node 里预渲染（src/entry-server.ts），那里没有 window。
+const initialHome =
+  typeof window !== "undefined" && window.location.pathname === "/" ? import("./pages/Home") : null;
 const Home = lazy(() => initialHome ?? import("./pages/Home"));
 const VideosPage = lazy(() => import("./pages/VideosPage"));
 const SkillPage = lazy(() => import("./pages/SkillPage"));
@@ -97,9 +100,9 @@ function Shell() {
   );
 }
 
-export default function App() {
+export default function App({ initialContent }: { initialContent?: Content }) {
   return (
-    <ContentProvider>
+    <ContentProvider initialContent={initialContent}>
       <Shell />
     </ContentProvider>
   );
