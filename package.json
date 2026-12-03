@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite",
     "validate-content": "node scripts/validate-content.mjs",
-    "build": "npm run validate-content && tsc -b && vite build && node scripts/postbuild.mjs && node scripts/verify-build.mjs",
+    "build": "npm run validate-content && tsc -b && vite build && node scripts/postbuild.mjs && node scripts/skill-downloads.mjs && node scripts/verify-build.mjs",
     "lint": "eslint .",
     "test": "node --test",
     "check": "npm run lint && npm test && npm run build",

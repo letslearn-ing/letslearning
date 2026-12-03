@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # 每 6 小时重新构建、发布一次：内容不变，只更新 Skill 页存的下载次数（给连不上 GitHub 接口的访客看）
+  schedule:
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -34,6 +37,9 @@ jobs:
         run: npm test
       - name: Build and verify static routes
         run: npm run build
+        env:
+          # scripts/skill-downloads.mjs 读 GitHub 接口时用，免得共用构建机的每小时 60 次额度不够
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: actions/upload-pages-artifact@v5
         with:

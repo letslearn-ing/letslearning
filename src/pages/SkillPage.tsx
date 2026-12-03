@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import Seo from "../components/letslearning/Seo";
 import SkillDemo from "../components/letslearning/SkillDemo";
-import { slowMoAlgo } from "../content/skill";
+import { countZipDownloads, slowMoAlgo, type ReleaseList } from "../content/skill";
 
 // 页面标题和简介：scripts/postbuild.mjs 生成静态入口时用同样的两句，改的话两边一起改
 const TITLE = "slow-mo-algo：按一下，演一步";
@@ -33,38 +33,40 @@ const keys = [
 const link =
   "font-medium text-stone-900 underline decoration-stone-300 underline-offset-[6px] transition-colors hover:decoration-stone-900";
 
-interface ReleaseAsset {
-  name: string;
-  download_count: number;
-}
-
 /**
- * 下载次数：从 GitHub 读每个版本 Releases 里 zip 的下载次数，加起来（不含 git clone 和 GitHub 自动生成的源码包）。
- * 读不到（网络不好、超过每小时 60 次）就不显示。
+ * 下载次数：每个版本 Releases 里 zip 的下载次数加起来（不含 git clone 和 GitHub 自动生成的源码包）。
+ * 两处一起读：GitHub 接口现读的数最新，读到了就用它；网站自己存的那份（构建时记下的，一般不超过 6 小时）
+ * 给连不上 GitHub、超过每小时 60 次的访客看。两处都读不到才不显示。
  */
-function useDownloadCount(api: string) {
+function useDownloadCount(api: string, snapshot: string) {
   const [count, setCount] = useState<number | null>(null);
   useEffect(() => {
     const controller = new AbortController();
-    fetch(api, { headers: { Accept: "application/vnd.github+json" }, signal: controller.signal })
-      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
-      .then((releases: { assets: ReleaseAsset[] }[]) => {
-        const total = releases
-          .flatMap((release) => release.assets)
-          .filter((asset) => /^slow-mo-algo-v[\d.]+\.zip$/.test(asset.name))
-          .reduce((sum, asset) => sum + asset.download_count, 0);
-        setCount(total);
+    let live = false;
+    const getJson = (url: string, init?: RequestInit) =>
+      fetch(url, { ...init, signal: controller.signal }).then((response) =>
+        response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))
+      );
+    getJson(snapshot)
+      .then((saved: { releases: ReleaseList }) => {
+        if (!live) setCount(countZipDownloads(saved.releases));
+      })
+      .catch(() => {});
+    getJson(api, { headers: { Accept: "application/vnd.github+json" } })
+      .then((releases: ReleaseList) => {
+        live = true;
+        setCount(countZipDownloads(releases));
       })
       .catch(() => {});
     return () => controller.abort();
-  }, [api]);
+  }, [api, snapshot]);
   return count;
 }
 
 /** Skill：slow-mo-algo 的介绍页。版本号、下载地址、样例在 src/content/skill.ts。 */
 export default function SkillPage() {
-  const { name, version, released, repo, download, changelog, demos, releasesApi } = slowMoAlgo;
-  const downloads = useDownloadCount(releasesApi);
+  const { name, version, released, repo, download, changelog, demos, releasesApi, downloadsSnapshot } = slowMoAlgo;
+  const downloads = useDownloadCount(releasesApi, downloadsSnapshot);
 
   return (
     <>

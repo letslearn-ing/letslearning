@@ -1,85 +1,61 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router";
 import { useContentState } from "../../content/ContentContext";
 
 const CURRENT_YEAR = new Date().getFullYear();
+/** 不蒜子这么久没回应，就当这次没读到 */
+const BUSUANZI_TIMEOUT_MS = 10000;
 
-/** 不蒜子访问统计（免费、免注册）。接近页脚时才用 HTTPS JSONP 加载。 */
+type BusuanziPayload = { site_pv?: number; site_uv?: number };
+
+/**
+ * 不蒜子访问统计（免费、免注册），用 HTTPS JSONP。每打开一个页面请求一次，站内点链接换页也算：
+ * 不蒜子每收到一次请求，就把总访问量加一，访客按它自己的 cookie 认，返回全站的总访问量和访客数。
+ * 2026-12-04 以前要滚到页脚附近才请求，没滚到底的访问、站内换页都没算上（作者发现的）。
+ */
 function BusuanziStats() {
-  const [failed, setFailed] = useState(false);
+  const { pathname } = useLocation();
   const [stats, setStats] = useState<{ pageViews: number; visitors: number } | null>(null);
-  const statsRef = useRef<HTMLParagraphElement>(null);
+  const [failed, setFailed] = useState(false);
+  const latestRequest = useRef(0);
 
   useEffect(() => {
-    const target = statsRef.current;
-    if (!target || stats) return;
-
-    let observer: IntersectionObserver | null = null;
-    let visibilityTimer = 0;
-    let script: HTMLScriptElement | null = null;
-    let callbackName = "";
+    const request = ++latestRequest.current;
     const globalRecord = window as unknown as Record<string, unknown>;
+    const callbackName = `BusuanziCallback_${window.crypto.getRandomValues(new Uint32Array(1))[0]}`;
+    const script = document.createElement("script");
+    let settled = false;
+    let timer = 0;
 
-    const cleanupJsonp = () => {
-      script?.remove();
-      script = null;
-      if (callbackName) delete globalRecord[callbackName];
-    };
-
-    const loadStats = () => {
-      if (script || stats) return;
-      const nonce = window.crypto.getRandomValues(new Uint32Array(1))[0];
-      callbackName = `BusuanziCallback_${nonce}`;
-      globalRecord[callbackName] = (payload: { site_pv?: number; site_uv?: number }) => {
-        if (Number.isFinite(payload.site_pv) && Number.isFinite(payload.site_uv)) {
-          setStats({ pageViews: payload.site_pv ?? 0, visitors: payload.site_uv ?? 0 });
-        } else {
-          setFailed(true);
-        }
-        cleanupJsonp();
-      };
-
-      script = document.createElement("script");
-      script.src = `https://busuanzi.ibruce.info/busuanzi?jsonpCallback=${encodeURIComponent(callbackName)}`;
-      script.async = true;
-      script.referrerPolicy = "strict-origin-when-cross-origin";
-      script.onerror = () => {
+    // 换页、卸载时不撤掉还没回来的请求：这次访问已经发出去、算上了，回来时只要还是最新的一次就用它的数
+    const settle = (payload: BusuanziPayload | null) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      script.remove();
+      delete globalRecord[callbackName];
+      if (request !== latestRequest.current) return;
+      if (payload && Number.isFinite(payload.site_pv) && Number.isFinite(payload.site_uv)) {
+        setStats({ pageViews: payload.site_pv ?? 0, visitors: payload.site_uv ?? 0 });
+        setFailed(false);
+      } else {
         setFailed(true);
-        cleanupJsonp();
-      };
-      document.body.appendChild(script);
+      }
     };
+    timer = window.setTimeout(() => settle(null), BUSUANZI_TIMEOUT_MS);
 
-    if ("IntersectionObserver" in window) {
-      observer = new IntersectionObserver(
-        (entries) => {
-          window.clearTimeout(visibilityTimer);
-          if (!entries.some((entry) => entry.isIntersecting)) return;
-          // 首页代码块加载时 Footer 会短暂位于 Suspense 占位页下方；延迟复核可避免误加载统计。
-          visibilityTimer = window.setTimeout(() => {
-            const rect = target.getBoundingClientRect();
-            if (rect.top <= window.innerHeight + 300 && rect.bottom >= -300) {
-              loadStats();
-              observer?.disconnect();
-            }
-          }, 800);
-        },
-        { rootMargin: "300px" }
-      );
-      observer.observe(target);
-    } else {
-      loadStats();
-    }
+    globalRecord[callbackName] = (payload: BusuanziPayload) => settle(payload);
+    script.src = `https://busuanzi.ibruce.info/busuanzi?jsonpCallback=${encodeURIComponent(callbackName)}`;
+    script.async = true;
+    script.referrerPolicy = "strict-origin-when-cross-origin";
+    script.onerror = () => settle(null);
+    document.body.appendChild(script);
+  }, [pathname]);
 
-    return () => {
-      window.clearTimeout(visibilityTimer);
-      observer?.disconnect();
-      cleanupJsonp();
-    };
-  }, [stats]);
-
-  if (failed) return null;
+  // 一次也没读到才不显示；读到过就留着最近一次的数
+  if (!stats && failed) return null;
   return (
-    <p ref={statsRef} aria-live="polite">
+    <p aria-live="polite">
       本站总访问量 <span>{stats?.pageViews ?? "-"}</span> 次 · 访客 <span>{stats?.visitors ?? "-"}</span> 人
     </p>
   );

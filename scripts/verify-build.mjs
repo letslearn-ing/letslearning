@@ -61,6 +61,17 @@ for (const demo of ["shortest-path", "climbing-stairs"]) {
   await access(path.join(dist, "skill/slow-mo-algo", `${demo}.mp4`));
   await access(path.join(dist, "skill/slow-mo-algo", `${demo}.jpg`));
 }
+// 下载次数的备份（scripts/skill-downloads.mjs 写的）：构建时连不上 GitHub 就没有这个文件，不算错；有的话格式要对
+const downloadsSnapshot = (await readFile(path.join(root, "src/content/skill.ts"), "utf8")).match(/downloadsSnapshot: "([^"]+)"/)?.[1];
+assert.ok(downloadsSnapshot, "src/content/skill.ts 里应该有 downloadsSnapshot");
+try {
+  const saved = JSON.parse(await readFile(path.join(dist, downloadsSnapshot), "utf8"));
+  assert.ok(Array.isArray(saved.releases) && saved.releases.every((release) => Array.isArray(release.assets)), "下载次数备份的格式不对");
+  assert.ok(!Number.isNaN(Date.parse(saved.checkedAt)), "下载次数备份要有 checkedAt");
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+  console.warn("没有下载次数的备份（构建时没读到 GitHub），页面上只用现读的数");
+}
 
 // 文章可以暂时为空：有文章时检查文章页，没有时文章页不该生成
 const hasArticles = articlesData.articles.length > 0;
