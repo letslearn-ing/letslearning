@@ -87,6 +87,10 @@ export async function validateContent(root = PROJECT_ROOT) {
     if (typeof video.duration === "string" && !/^\d{2,}:\d{2}$/.test(video.duration)) {
       errors.push(`视频 ${video.bvid} 的时长格式应为 mm:ss`);
     }
+    // 发布时间可以没有（手动加的视频），有的话要是同步脚本写的格式
+    if (video.pubdate !== undefined && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00$/.test(video.pubdate)) {
+      errors.push(`视频 ${video.bvid} 的发布时间格式应为 2026-11-30T10:30:00+08:00`);
+    }
     if (typeof video.cover === "string") {
       const cover = path.resolve(publicDir, video.cover);
       if (!cover.startsWith(path.resolve(publicDir) + path.sep) || !(await exists(cover))) {

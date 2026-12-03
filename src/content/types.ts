@@ -7,6 +7,8 @@ export interface Video {
   title: string;
   subtitle: string;
   duration: string;
+  /** B 站的发布时间（北京时间，如 2026-11-30T10:30:00+08:00），同步脚本写；每期页面的结构化数据要用 */
+  pubdate?: string;
   views: number;
   likes: number;
   cover: string;

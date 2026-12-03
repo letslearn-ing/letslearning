@@ -1,7 +1,9 @@
 import { useRef } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router";
 import { useContent } from "../../content/ContentContext";
 import type { Video } from "../../content/types";
+import { playerUrl, videoPath } from "../../content/videoMeta";
 import { useDialog } from "../../hooks/useDialog";
 
 interface Props {
@@ -46,7 +48,7 @@ export default function PlayerModal({ video, onClose }: Props) {
         <div className="relative aspect-video bg-black">
           <iframe
             key={video.bvid}
-            src={`https://player.bilibili.com/player.html?bvid=${video.bvid}&autoplay=1&high_quality=1&danmaku=0`}
+            src={playerUrl(video.bvid, true)}
             referrerPolicy="strict-origin-when-cross-origin"
             allow="autoplay; fullscreen; picture-in-picture"
             allowFullScreen
@@ -56,14 +58,15 @@ export default function PlayerModal({ video, onClose }: Props) {
         </div>
         <div className="mt-3 flex items-baseline justify-between gap-4">
           <h2 className="min-w-0 text-base font-medium text-white">{video.title}</h2>
-          <a
-            href={`https://www.bilibili.com/video/${video.bvid}`}
-            target="_blank"
-            rel="noreferrer"
-            className="shrink-0 text-sm text-white/70 hover:text-white"
-          >
-            在 B 站打开 ↗
-          </a>
+          <span className="flex shrink-0 gap-4 text-sm">
+            {/* 这一期自己的页面：介绍、上一期下一期 */}
+            <Link to={videoPath(video)} onClick={onClose} className="text-white/70 hover:text-white">
+              这一期的介绍
+            </Link>
+            <a href={`https://www.bilibili.com/video/${video.bvid}`} target="_blank" rel="noreferrer" className="text-white/70 hover:text-white">
+              在 B 站打开 ↗
+            </a>
+          </span>
         </div>
       </div>
     </div>,

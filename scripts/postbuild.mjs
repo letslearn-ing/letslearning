@@ -81,23 +81,18 @@ async function main() {
   const videosData = JSON.parse(await readFile(path.join(ROOT, "public/content/videos.json"), "utf8"));
   const site = JSON.parse(await readFile(path.join(ROOT, "public/content/site.json"), "utf8"));
   // 预渲染：package.json 的 build 先用 vite build --ssr 把 src/entry-server.ts 打包到 dist-ssr/（不发布），这里用它把每页画成 HTML
-  const { renderPage } = await import(pathToFileURL(path.join(ROOT, "dist-ssr/entry-server.js")).href);
+  const { renderPage, homeMeta, videoMetaFor, introBvids } = await import(
+    pathToFileURL(path.join(ROOT, "dist-ssr/entry-server.js")).href
+  );
   const render = (pathname) => renderPage(pathname, { videosData, articlesData, site });
 
-  const homeDescription =
-    "LetsLearning —— 把复杂，讲清楚。编程知识、原理科普与实用工具，从 0 开始，一步一步。";
+  // 首页的标题、简介、结构化数据和页面里用的是同一份（src/content/siteMeta.ts）
   const home = createPageHtml(template, {
-    title: "LetsLearning · 把复杂，讲清楚",
-    description: homeDescription,
+    title: homeMeta.title,
+    description: homeMeta.description,
     pathname: "/",
     body: await render("/"),
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      name: SITE_NAME,
-      url: `${SITE_URL}/`,
-      description: homeDescription,
-    },
+    jsonLd: homeMeta.jsonLd,
   });
   await writeFile(path.join(DIST, "index.html"), home, "utf8");
 
@@ -122,6 +117,27 @@ async function main() {
       body: await render("/videos/"),
     })
   );
+
+  // 每一期自己的页面（2026-12-04）：/videos/BV号/，介绍在 src/content/video-intros.md；标题、简介、结构化数据和页面里用的是同一个函数
+  for (const video of visibleVideos) {
+    const pathname = `/videos/${video.bvid}/`;
+    const meta = videoMetaFor(video.bvid, { videosData, articlesData, site });
+    await writeRoute(
+      pathname,
+      createPageHtml(template, {
+        title: meta.title,
+        description: meta.description,
+        pathname,
+        jsonLd: meta.jsonLd,
+        body: await render(pathname),
+      })
+    );
+  }
+  const written = new Set(introBvids());
+  const missing = visibleVideos.filter((video) => !written.has(video.bvid));
+  if (missing.length) {
+    console.warn(`这几期还没写介绍（src/content/video-intros.md）：${missing.map((video) => `${video.episode} ${video.title}`).join("、")}`);
+  }
 
   // Skill：slow-mo-algo 的介绍页（2026-12-02）。标题和简介和 src/pages/SkillPage.tsx 里的一样，改的话两边一起改
   const skillSource = await readFile(path.join(ROOT, "src/content/skill.ts"), "utf8");
@@ -211,6 +227,7 @@ async function main() {
   const urls = [
     "/",
     "/videos/",
+    ...visibleVideos.map((video) => `/videos/${video.bvid}/`),
     "/skill/",
     ...(hasArticles ? ["/articles/", ...articlesData.articles.map((article) => `/articles/${article.slug}/`)] : []),
   ];
@@ -226,7 +243,7 @@ async function main() {
   await writeFile(path.join(DIST, ".nojekyll"), "", "utf8");
 
   console.log(
-    `已生成 ${3 + (hasArticles ? articlesData.articles.length + 1 : 0)} 个可直达页面（首页、视频页、Skill 页预渲染了正文）、404、robots.txt 与 sitemap.xml`
+    `已生成 ${3 + visibleVideos.length + (hasArticles ? articlesData.articles.length + 1 : 0)} 个可直达页面（首页、视频页、${visibleVideos.length} 期视频各自的页面、Skill 页预渲染了正文）、404、robots.txt 与 sitemap.xml`
   );
 }
 

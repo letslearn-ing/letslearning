@@ -13,7 +13,8 @@ LetsLearning 的视频与文章聚合站，线上地址：<https://letslearn.ing
 - 文章页是文档式布局：左边目录，右边正文
 - 响应式布局：手机、平板上重新排版；电脑上默认版心最宽 1024px。导航右边的“加宽”（1024 以上才显示）换成宽版：版心一直随窗口变宽（1280 宽时 1178、1920 宽时 1632、2560 宽时 2016），视频卡片一行三张、超宽屏四张；访客的选择记在本机（localStorage 的 `ll-layout`）
 - 每页独立的标题、简介、Open Graph、JSON-LD，sitemap 和 robots
-- 预渲染：首页、视频页、Skill 页的正文在构建时写进 HTML，打开就看得到，不运行 JavaScript 的爬虫（多数 AI 爬虫）也读得到；浏览器读好内容后接管（hydrate），不重画
+- 每一期视频自己的页面 `/videos/BV号/`：介绍（`src/content/video-intros.md`）、点了才加载的播放器、上一期下一期、VideoObject 和面包屑结构化数据；视频页的卡片链到它，直接点照旧弹出播放器
+- 预渲染：首页、视频页、每一期的页面、Skill 页的正文在构建时写进 HTML，打开就看得到，不运行 JavaScript 的爬虫（多数 AI 爬虫）也读得到；浏览器读好内容后接管（hydrate），不重画
 - GitHub Pages 自动构建与发布
 - B 站视频数据/封面同步（空间接口被风控时自动改用 B 站搜索）和不蒜子访问统计
 - 基于 Giscus + GitHub Discussions 的无服务器评论区
@@ -66,7 +67,7 @@ npm run preview
 1. 校验全部内容数据和资源引用；
 2. 执行 TypeScript 与 Vite 构建；
 3. 用 `vite build --ssr` 把 `src/entry-server.ts` 打包到 `dist-ssr/`（只在构建时用，不发布）；
-4. 为首页、视频页、Skill 页、文章目录及每篇文章生成可直达的静态 HTML，首页、视频页、Skill 页用 `dist-ssr/` 把正文预渲染进去；
+4. 为首页、视频页、每一期视频、Skill 页、文章目录及每篇文章生成可直达的静态 HTML，首页、视频页、每一期视频、Skill 页用 `dist-ssr/` 把正文预渲染进去；
 5. 生成 `404.html`、`robots.txt`、`sitemap.xml` 和 JSON-LD；
 6. 验证构建产物中的路由、元数据、预渲染的正文和资源路径。
 
@@ -77,7 +78,8 @@ npm run preview
 ```text
 src/
 ├── components/letslearning/  站点组件
-├── content/                  内容类型、加载器与 Context；skill.ts 是 Skill 页的数据（版本号、下载地址、样例）
+├── content/                  内容类型、加载器与 Context；skill.ts 是 Skill 页的数据（版本号、下载地址、样例）；
+│                             video-intros.md 是每一期的介绍，videoMeta.ts、siteMeta.ts 生成每一期和首页的标题、简介、结构化数据
 ├── hooks/                    交互 Hook
 ├── pages/                    首页、视频页、Skill 页、文章页与 404
 └── entry-server.ts           构建时预渲染用：在 Node 里把一页画成 HTML

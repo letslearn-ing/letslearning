@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router";
 import Seo from "../components/letslearning/Seo";
 import { useContent } from "../content/ContentContext";
+import { homeMeta } from "../content/siteMeta";
 import { demoAsset, slowMoAlgo } from "../content/skill";
 import type { Video } from "../content/types";
 import { episodeNumber, formatCount, smallCover, totalDuration, totalViews } from "../content/videoAssets";
@@ -48,17 +49,7 @@ export default function Home() {
 
   return (
     <>
-      <Seo
-        title="LetsLearning · 把复杂，讲清楚"
-        description="编程知识、原理科普与实用工具，从 0 开始，一步一步。"
-        path="/"
-        jsonLd={{
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          name: "LetsLearning",
-          url: "https://letslearn.ing/",
-        }}
-      />
+      <Seo title={homeMeta.title} description={homeMeta.description} path={homeMeta.path} jsonLd={homeMeta.jsonLd} />
 
       <section className="ll-container pt-16 sm:pt-28">
         <p className="text-sm font-medium text-stone-500">LetsLearning · B 站知识区 UP 主</p>

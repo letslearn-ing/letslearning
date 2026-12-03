@@ -65,6 +65,32 @@ assert.ok(rootOf(home).includes("讲清楚"), "首页的预渲染正文里要有
 // 404 不预渲染：任何不存在的地址都用它，地址不一样，浏览器里照旧现画
 assert.match(await read("404.html"), /<div id="root"><\/div>/);
 
+// 首页标题里有会被搜的词（作者 2026-12-04 要的；只写在标题和简介里，页面上不藏字）
+assert.match(home, /<title>LetsLearning · 从0开始的 C\+\+ 算法课、AI 原理课<\/title>/);
+assert.match(home, /"@type":"Organization"/, "首页的结构化数据要说明 LetsLearning 是谁");
+
+// 每一期自己的页面（2026-12-04）：/videos/BV号/，预渲染，有介绍的显示介绍，结构化数据有发布时间，进 sitemap，视频页的卡片链到它
+const introSource = await readFile(path.join(root, "src/content/video-intros.md"), "utf8");
+const introBvids = [...introSource.replace(/<!--[\s\S]*?-->/g, "").matchAll(/^##\s+(BV[0-9A-Za-z]+)/gm)].map((match) => match[1]);
+const knownBvids = new Set(JSON.parse(await readFile(path.join(root, "public/content/videos.json"), "utf8")).videos.map((video) => video.bvid));
+for (const bvid of introBvids) assert.ok(knownBvids.has(bvid), `video-intros.md 里的 ${bvid} 不在 videos.json 里（BV 号写错了？）`);
+assert.equal(new Set(introBvids).size, introBvids.length, "video-intros.md 里有重复的 BV 号");
+const sitemapText = await read("sitemap.xml");
+for (const video of visibleVideos) {
+  const entry = `videos/${video.bvid}/index.html`;
+  const html = await read(entry);
+  const body = rootOf(html);
+  assert.ok(body.startsWith(`<div id="root" data-prerendered="/videos/${video.bvid}/">`), `${entry} 的正文应该预渲染进 HTML`);
+  assert.ok(body.includes(`>${escapeText(video.title)}</h1>`), `${entry} 的大标题应该是《${video.title}》`);
+  assert.ok(!body.includes("正在加载") && !/<template|<div hidden/.test(body), `${entry} 的正文不该是“正在加载…”或藏起来`);
+  assert.ok(html.includes(`rel="canonical" href="https://letslearn.ing/videos/${video.bvid}/"`), `${entry} 的 canonical 不对`);
+  assert.equal((html.match(/application\/ld\+json/g) ?? []).length, 1, `${entry} 只该有一份结构化数据`);
+  if (video.pubdate) assert.ok(html.includes(`"uploadDate":"${video.pubdate}"`), `${entry} 的结构化数据要有发布时间`);
+  if (introBvids.includes(video.bvid)) assert.ok(body.includes("这一期讲什么"), `${entry} 写了介绍，页面上要有`);
+  assert.ok(sitemapText.includes(`<loc>https://letslearn.ing/videos/${video.bvid}/</loc>`), `sitemap 里要有 ${video.bvid}`);
+  assert.ok(rootOf(videosPage).includes(`href="/videos/${video.bvid}/"`), `视频页的卡片要链到 ${video.bvid} 自己的页面`);
+}
+
 // Skill：slow-mo-algo 的介绍页，可以被收录；样例网页、预览视频、封面图都在（scripts/skill-demos.mjs 生成的）
 const skillPage = await read("skill/index.html");
 assert.match(skillPage, /<meta name="robots" content="index,follow"/);

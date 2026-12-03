@@ -1,5 +1,7 @@
+import type { MouseEvent } from "react";
 import type { Video } from "../../content/types";
 import { coverSrcSet, episodeNumber, smallCover } from "../../content/videoAssets";
+import { videoPath } from "../../content/videoMeta";
 
 interface Props {
   video: Video;
@@ -9,12 +11,21 @@ interface Props {
   large?: boolean;
 }
 
-/** 一期视频：封面、细体大期号、标题、副标题和时长。 */
+/**
+ * 一期视频：封面、细体大期号、标题、副标题和时长。
+ * 是链接（指向这一期自己的页面，爬虫和新标签页打开都走它）；直接点还是像以前一样在这里弹出播放器。
+ */
 export default function EpisodeCard({ video, onPlay, first = false, large = false }: Props) {
   const number = episodeNumber(video.episode);
+  const play = (event: MouseEvent<HTMLAnchorElement>) => {
+    // 按着 ⌘ / Ctrl / Shift、点中键：照链接走（新标签页打开这一期的页面）
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    onPlay(video);
+  };
 
   return (
-    <button type="button" onClick={() => onPlay(video)} className="group block w-full text-left">
+    <a href={videoPath(video)} onClick={play} className="group block w-full text-left">
       <span className="relative block overflow-hidden rounded-2xl bg-stone-100 ring-1 ring-black/5">
         <img
           src={smallCover(video)}
@@ -55,6 +66,6 @@ export default function EpisodeCard({ video, onPlay, first = false, large = fals
           {video.subtitle && <span className="mt-1 block text-sm leading-snug text-stone-500">{video.subtitle}</span>}
         </span>
       </span>
-    </button>
+    </a>
   );
 }

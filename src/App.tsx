@@ -12,6 +12,7 @@ const initialHome =
   typeof window !== "undefined" && window.location.pathname === "/" ? import("./pages/Home") : null;
 const Home = lazy(() => initialHome ?? import("./pages/Home"));
 const VideosPage = lazy(() => import("./pages/VideosPage"));
+const VideoPage = lazy(() => import("./pages/VideoPage"));
 const SkillPage = lazy(() => import("./pages/SkillPage"));
 const ArticlesPage = lazy(() => import("./pages/ArticlesPage"));
 const ArticlePage = lazy(() => import("./pages/ArticlePage"));
@@ -82,6 +83,7 @@ function Shell() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/videos" element={<VideosPage />} />
+              <Route path="/videos/:bvid" element={<VideoPage />} />
               <Route path="/skill" element={<SkillPage />} />
               {hasArticles && <Route path="/articles" element={<ArticlesPage />} />}
               {hasArticles && <Route path="/articles/:slug" element={<ArticlePage />} />}

@@ -5,7 +5,7 @@
  * 做的事：
  *  1. 从 B 站 API 拉取 UP 主空间的最新视频列表（WBI 签名）；
  *     空间接口被风控拦下时（HTTP 412 / -352），改用 B 站搜索 UP 主名字，再按空间 ID 过滤
- *  2. 已存在的视频：只更新 views / likes / duration 等统计数据，人工精修的
+ *  2. 已存在的视频：只更新 views / likes / duration 等统计数据（发布时间 pubdate 没有的补上），人工精修的
  *     title / subtitle / episode / series 保持不变
  *  3. 新视频：追加到列表并标记 hidden: true（不会显示在网站上），
  *     待你在 videos.json 中补全系列与标题、去掉 hidden 后才会上线
@@ -216,6 +216,11 @@ function fmtDuration(sec) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+/** B 站的发布时间（Unix 秒）→ 北京时间，如 "2026-11-30T10:30:00+08:00"（每期页面的结构化数据要用） */
+function fmtPubdate(sec) {
+  return `${new Date((sec + 8 * 3600) * 1000).toISOString().slice(0, 19)}+08:00`;
+}
+
 function fmtFans(n) {
   if (n >= 10000) return { fansValue: (n / 10000).toFixed(1), fansUnit: "万" };
   return { fansValue: String(n), fansUnit: "" };
@@ -262,6 +267,7 @@ async function main() {
     const views = detail?.stat?.view ?? item.play ?? old?.views ?? 0;
     const likes = detail?.stat?.like ?? old?.likes ?? 0;
     const duration = detail?.duration ? fmtDuration(detail.duration) : old?.duration ?? "00:00";
+    const pubdate = detail?.pubdate ? fmtPubdate(detail.pubdate) : old?.pubdate;
     const fullTitle = detail?.title ?? item.title ?? old?.fullTitle ?? "";
     const pic = detail?.pic ?? item.pic;
 
@@ -274,6 +280,7 @@ async function main() {
         title: fullTitle,
         subtitle: "",
         duration,
+        ...(pubdate ? { pubdate } : {}),
         views,
         likes,
         cover: `covers/${bvid}.jpg`,
@@ -289,6 +296,15 @@ async function main() {
         old.views = views;
         old.likes = likes;
         old.duration = duration;
+        updated += 1;
+      }
+      if (pubdate && old.pubdate !== pubdate) {
+        // 放在 duration 后面，和新视频的顺序一样
+        const entries = Object.entries(old).filter(([key]) => key !== "pubdate");
+        const at = entries.findIndex(([key]) => key === "duration") + 1;
+        entries.splice(at, 0, ["pubdate", pubdate]);
+        for (const key of Object.keys(old)) delete old[key];
+        Object.assign(old, Object.fromEntries(entries));
         updated += 1;
       }
     }
