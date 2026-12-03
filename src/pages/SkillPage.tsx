@@ -18,22 +18,6 @@ const steps = [
   { title: "生成网页", desc: "检查全部通过才生成。一个文件，不联网也能打开。" },
 ];
 
-const principles = [
-  { title: "不凭记忆", desc: "画面上的每个数、终端里的每一行输出，都是程序算出来、跑出来的。" },
-  { title: "对拍", desc: "解法和最慢但一定对的暴力解法，在几百组随机数据上逐一比对，全部一致才算对。" },
-  { title: "有理有据", desc: "每个“所以”都写明理由从哪来；说增长快慢、说为什么一定对，都由程序在小数据上检查。" },
-  { title: "两道关", desc: "另一个 agent 逐句审稿；检查脚本有一项不过，网页就不生成。" },
-];
-
-// 快递站最短距离那个样例，v0.6.0 跑检查时打印的数（check.py：66 句、对拍 300 组全部一致、trace 核对 8 处）
-const proofs = [
-  { value: "66", unit: "句", label: "逐句审过，检查全部通过" },
-  { value: "300", unit: "组", label: "随机数据对拍，全部一致" },
-  { value: "8", unit: "处", label: "画面上的数和程序算的核对" },
-];
-
-const sections = ["题意", "直接做法", "推导", "常见错误", "规律", "写代码", "测试"];
-
 const installPaths = [
   { agent: "Claude Code", user: "~/.claude/skills/", project: ".claude/skills/" },
   { agent: "OpenAI Codex", user: "~/.agents/skills/", project: ".agents/skills/" },
@@ -175,57 +159,6 @@ export default function SkillPage() {
             </li>
           ))}
         </ol>
-      </section>
-
-      {/* 讲法：七段 + 每个数都有出处 */}
-      <section aria-label="讲法" className="ll-container mt-24 grid gap-4 sm:mt-32 md:grid-cols-5">
-        <div className="rounded-3xl bg-stone-100 p-7 sm:p-8 md:col-span-2">
-          <p className="text-sm font-medium text-stone-500">讲解分七段</p>
-          <ol className="mt-6 space-y-2">
-            {sections.map((section, index) => (
-              <li key={section} className="flex items-baseline gap-4">
-                <span className="w-5 text-sm tabular-nums text-stone-400">{index + 1}</span>
-                <span className="text-lg text-stone-900">{section}</span>
-              </li>
-            ))}
-          </ol>
-          <dl className="mt-8 space-y-3 text-sm">
-            <div>
-              <dt className="text-stone-500">字幕</dt>
-              <dd className="mt-0.5 text-stone-900">中文或英文</dd>
-            </div>
-            <div>
-              <dt className="text-stone-500">代码</dt>
-              <dd className="mt-0.5 leading-relaxed text-stone-900">C++（默认）、Python、Go、Java、JavaScript、TypeScript、PHP</dd>
-            </div>
-          </dl>
-        </div>
-        <div className="flex flex-col rounded-3xl bg-stone-900 p-7 text-white sm:p-8 md:col-span-3">
-          <p className="text-sm font-medium text-stone-400">每个数都有出处</p>
-          <ul className="mt-6 grid gap-x-8 gap-y-7 sm:grid-cols-2">
-            {principles.map((principle) => (
-              <li key={principle.title}>
-                <h3 className="text-base font-medium">{principle.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-stone-400">{principle.desc}</p>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-auto pt-10">
-            <p className="text-xs text-stone-500">“快递站到各村的最短距离”这个样例做出来时：</p>
-            <dl className="mt-4 grid grid-cols-3 gap-4">
-              {proofs.map((proof) => (
-                // 数字在上、说明在下：dt 写在前面（HTML 要求），用 flex-col-reverse 倒过来显示
-                <div key={proof.label} className="flex flex-col-reverse">
-                  <dt className="mt-1 text-xs leading-relaxed text-stone-400">{proof.label}</dt>
-                  <dd>
-                    <span className="text-4xl font-light tabular-nums tracking-tight">{proof.value}</span>
-                    <span className="ml-1 text-sm text-stone-400">{proof.unit}</span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
       </section>
 
       {/* 安装 */}
