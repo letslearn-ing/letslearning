@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useContentState } from "../../content/ContentContext";
 
@@ -21,6 +22,20 @@ export default function Nav({ onOpenSearch }: Props) {
   // 文章暂时没有时（作者 2026-12 在整理）不显示“文章”
   const { content } = useContentState();
   const visibleLinks = links.filter((link) => link.to !== "/articles" || Boolean(content?.articlesData.articles.length));
+  // 版面宽度：默认是原来的 1024 宽；点“加宽”换成随窗口变宽的宽版，记在本机（index.html 里那段脚本在页面画出来之前读它）
+  const [wide, setWide] = useState(() => document.documentElement.dataset.layout === "wide");
+  const toggleWide = () => {
+    const next = !wide;
+    setWide(next);
+    if (next) document.documentElement.dataset.layout = "wide";
+    else delete document.documentElement.dataset.layout;
+    try {
+      if (next) localStorage.setItem("ll-layout", "wide");
+      else localStorage.removeItem("ll-layout");
+    } catch {
+      // 浏览器不让存（比如隐私模式）：这一次照样切换，只是下次不记得
+    }
+  };
 
   return (
     <header>
@@ -51,6 +66,32 @@ export default function Nav({ onOpenSearch }: Props) {
           })}
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+          {/* 加宽 / 恢复：只在 1024 以上显示，窄屏上两种宽度一样 */}
+          <button
+            type="button"
+            onClick={toggleWide}
+            aria-pressed={wide}
+            aria-label={wide ? "恢复默认宽度" : "加宽版面"}
+            title={wide ? "恢复默认宽度" : "加宽版面"}
+            className="hidden h-8 w-8 items-center justify-center rounded-full text-stone-500 hover:text-stone-900 lg:flex"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-5 w-5 fill-none stroke-current"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              {wide ? (
+                // 箭头朝里：收回原来的宽度
+                <path d="M12 5v14M3 12h6m-3-3 3 3-3 3M21 12h-6m3-3-3 3 3 3" />
+              ) : (
+                // 箭头朝外：从中间往两边加宽
+                <path d="M12 5v14M9 12H3m3-3-3 3 3 3M15 12h6m-3-3 3 3-3 3" />
+              )}
+            </svg>
+          </button>
           <button
             type="button"
             onClick={onOpenSearch}

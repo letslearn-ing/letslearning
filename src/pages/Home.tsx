@@ -62,12 +62,12 @@ export default function Home() {
 
       <section className="ll-container pt-16 sm:pt-28">
         <p className="text-sm font-medium text-stone-500">LetsLearning · B 站知识区 UP 主</p>
-        <h1 className="mt-5 text-6xl font-semibold leading-[1.08] tracking-tight text-stone-900 sm:text-8xl 2xl:text-9xl">
+        <h1 className="mt-5 text-6xl font-semibold leading-[1.08] tracking-tight text-stone-900 sm:text-8xl wide:2xl:text-9xl">
           把复杂，
           <br />
           讲清楚。
         </h1>
-        <p className="mt-8 max-w-xl text-pretty text-lg leading-relaxed text-stone-500 2xl:max-w-2xl 2xl:text-xl">
+        <p className="mt-8 max-w-xl text-pretty text-lg leading-relaxed text-stone-500 wide:2xl:max-w-2xl wide:2xl:text-xl">
           编程知识、原理科普与实用工具。没有速成，没有标题党，只把每个知识点讲到真正清楚为止。
         </p>
         <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4">

@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
+    <!-- 版面宽度：访客点过右上角的“加宽”，就记在本机，下次打开直接用宽版；在第一次绘制之前设好，不会先窄后宽地跳一下 -->
+    <script>
+      try {
+        if (localStorage.getItem("ll-layout") === "wide") document.documentElement.dataset.layout = "wide";
+      } catch (e) {}
+    </script>
     <meta name="description" content="LetsLearning —— 把复杂，讲清楚。编程知识 · 原理科普 · 实用工具，从 0 开始，一步一步。站内直接观看全部视频。" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="color-scheme" content="light" />

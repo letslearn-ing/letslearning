@@ -62,9 +62,9 @@ export default function VideoList({ onPlay }: Props) {
               </dl>
             </div>
 
-            <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-4">
+            <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 wide:xl:grid-cols-3 wide:min-[1800px]:grid-cols-4">
               {list.map((video, position) => (
-                <li key={video.bvid} className={position === 0 && largeFirst ? "sm:col-span-2 xl:row-span-2" : ""}>
+                <li key={video.bvid} className={position === 0 && largeFirst ? "sm:col-span-2 wide:xl:row-span-2" : ""}>
                   <EpisodeCard video={video} onPlay={onPlay} first={position === 0} large={position === 0 && largeFirst} />
                 </li>
               ))}

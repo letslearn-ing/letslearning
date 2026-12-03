@@ -14,13 +14,35 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* 版心：一直随窗口变宽，不封顶。窄一些时两边各留窗口宽的 4%（至少 16px）；
-   窗口超过约 1500px 以后留白加得快一些（版心 = 窗口的 60% + 480px）：1920 宽时 1632，2560 宽时 2016。
-   导航、页脚和各页的内容都用它，左右边缘对齐。 */
+/* 版心：导航、页脚和各页的内容都用它，左右边缘对齐。
+   默认（作者 2026-12-03 定的）：和原来一样，最宽 1024px（含两边留白 16px，640 以上 24px），内容最宽 976px。
+   宽版：右上角的“加宽”按钮打开，<html data-layout="wide">。版心一直随窗口变宽、不封顶：
+   窄一些时两边各留窗口宽的 4%，超过约 1500px 以后留白加得快一些（窗口的 60% + 480px）；
+   但不会比默认窄（取两者大的），所以只在窗口宽过约 1060px 时才看得出差别。
+   Skill 页的样例框（.ll-container-demo）默认比正文宽一些，最宽 1152px。 */
 @layer components {
-  .ll-container {
-    width: min(100% - 2 * max(1rem, 4vw), 60vw + 30rem);
+  .ll-container,
+  .ll-container-demo {
+    --ll-pad: 1rem;
+    --ll-max: 64rem;
+    width: min(100% - 2 * var(--ll-pad), var(--ll-max) - 2 * var(--ll-pad));
     margin-inline: auto;
+  }
+  .ll-container-demo {
+    --ll-max: 72rem;
+  }
+  @media (min-width: 640px) {
+    .ll-container,
+    .ll-container-demo {
+      --ll-pad: 1.5rem;
+    }
+  }
+  html[data-layout="wide"] .ll-container,
+  html[data-layout="wide"] .ll-container-demo {
+    width: max(
+      min(100% - 2 * var(--ll-pad), var(--ll-max) - 2 * var(--ll-pad)),
+      min(100% - 2 * max(1rem, 4vw), 60vw + 30rem)
+    );
   }
 }
 

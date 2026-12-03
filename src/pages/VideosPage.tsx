@@ -47,7 +47,7 @@ export default function VideosPage() {
       />
       <section className="ll-container pt-16 sm:pt-24">
         <p className="text-sm font-medium text-stone-500">视频</p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-stone-900 sm:text-6xl 2xl:text-7xl">一期一期，慢慢来。</h1>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-stone-900 sm:text-6xl wide:2xl:text-7xl">一期一期，慢慢来。</h1>
         <p className="mt-5 max-w-xl text-pretty text-base leading-relaxed text-stone-500 sm:text-lg">
           {videosData.series.filter((series) => videos.some((video) => video.series === series.id)).length} 个系列，
           {videos.length} 期，不预设任何基础。点开任意一期，就在这里看。

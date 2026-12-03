@@ -1,3 +1,5 @@
+import plugin from "tailwindcss/plugin";
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
@@ -20,5 +22,10 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // wide:：只在宽版（右上角“加宽”打开，<html data-layout="wide">）时生效，比如 wide:xl:grid-cols-3
+    plugin(({ addVariant }) => {
+      addVariant("wide", 'html[data-layout="wide"] &');
+    }),
+  ],
 };

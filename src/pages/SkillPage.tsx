@@ -108,12 +108,12 @@ export default function SkillPage() {
         <p className="text-sm font-medium text-stone-500">
           Skill · {name} · v{version}
         </p>
-        <h1 className="mt-4 text-6xl font-semibold leading-[1.08] tracking-tight text-stone-900 sm:text-8xl 2xl:text-9xl">
+        <h1 className="mt-4 text-6xl font-semibold leading-[1.08] tracking-tight text-stone-900 sm:text-8xl wide:2xl:text-9xl">
           按一下，
           <br />
           演一步。
         </h1>
-        <p className="mt-7 max-w-2xl text-pretty text-lg leading-relaxed text-stone-500 2xl:max-w-3xl 2xl:text-xl">
+        <p className="mt-7 max-w-2xl text-pretty text-lg leading-relaxed text-stone-500 wide:2xl:max-w-3xl wide:2xl:text-xl">
           {name} 是一个 Agent Skill。把一道算法题交给 Claude Code、Codex 这类 AI
           编程助手，它会照着做讲解视频的流程，做出一个讲解网页：字幕一句一句出来，每按一次空格，画面就演一个动作，最后给出跑过验证的代码。
         </p>
@@ -139,7 +139,7 @@ export default function SkillPage() {
         </p>
       </section>
 
-      <section aria-label="样例" className="ll-container mt-14 sm:mt-20">
+      <section aria-label="样例" className="ll-container-demo mt-14 sm:mt-20">
         <SkillDemo demos={demos} />
       </section>
 
@@ -157,7 +157,7 @@ export default function SkillPage() {
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-stone-500">每一遍做完都要过检查，没过就不往下走。整个过程你只用确认两次。</p>
         </div>
-        <ol className="grid gap-x-10 gap-y-9 sm:grid-cols-2 2xl:grid-cols-3 min-[1800px]:grid-cols-4">
+        <ol className="grid gap-x-10 gap-y-9 sm:grid-cols-2 wide:2xl:grid-cols-3 wide:min-[1800px]:grid-cols-4">
           {steps.map((step, index) => (
             <li key={step.title} className="flex gap-5">
               <span className="w-10 shrink-0 text-3xl font-light tabular-nums leading-none text-stone-300">

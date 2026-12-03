@@ -24,11 +24,19 @@ await access(path.join(dist, `${entryScript.slice(1)}.map`));
 
 // 整站只有一种样式：不再有主题切换，评论区用 Giscus 自带的浅色主题
 assert.doesNotMatch(home, /ll-theme/);
+// 版面宽度：默认原来的宽度；点过“加宽”的访客，页面画出来之前就换成宽版（每个静态入口都要有这段）
+for (const entry of ["index.html", "videos/index.html", "skill/index.html", "404.html"]) {
+  assert.match(await read(entry), /localStorage\.getItem\("ll-layout"\) === "wide"/, `${entry} 里要有读版面宽度的脚本`);
+}
 const assetFiles = await readdir(path.join(dist, "assets"));
 const clientSources = await Promise.all(
   assetFiles.filter((file) => file.endsWith(".js")).map((file) => read(`assets/${file}`))
 );
 assert.match(clientSources.join("\n"), /giscus\.app/);
+const cssFiles = assetFiles.filter((file) => file.endsWith(".css"));
+const css = (await Promise.all(cssFiles.map((file) => read(`assets/${file}`)))).join("\n");
+assert.match(css, /html\[data-layout=(wide|"wide")\] \.ll-container/, "样式里要有宽版的版心");
+assert.match(css, /html\[data-layout=(wide|"wide")\] \.wide\\:xl\\:grid-cols-3/, "样式里要有宽版的视频三列");
 
 const videosPage = await read("videos/index.html");
 assert.match(videosPage, /<title>视频 · LetsLearning<\/title>/);
