@@ -2,7 +2,8 @@ name: Weekly sync from Bilibili
 
 # 每周从 B 站同步一次网站上的数据：每期的播放、点赞、时长、发布时间，和粉丝数（scripts/sync-videos.mjs）。
 # 有变化就提交回 main，再让发布流程（deploy.yml）跑一次；没变化什么都不做。
-# B 站有新视频时，脚本把它加进 videos.json 但标成 hidden（不上网站），要补好系列、期号、标题才上线（见 内容更新指南.md）。
+# B 站有新视频时：系列的一期（标题里有系列名和期号）直接上网站，标题从 B 站标题拆（scripts/video-title.mjs，带 autoTitle）；
+# 别的（宣传片、以后的新系列）标成 hidden、不上网站，要补好系列、期号、标题才上线（见 内容更新指南.md）。
 # 同步失败（比如 B 站挡了 GitHub 的服务器）这次运行会显示失败，GitHub 会发邮件；网站照旧，不受影响。
 on:
   schedule:
@@ -45,6 +46,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "每周从 B 站同步：播放、点赞、粉丝数"
+          git commit -m "每周从 B 站同步：播放、点赞、粉丝数和新视频"
           git push origin HEAD:main
           gh workflow run deploy.yml --ref main

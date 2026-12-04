@@ -15,6 +15,8 @@ export interface Video {
   fullTitle: string;
   /** sync 脚本新增视频时的待归类标记，带此标记不会在网站上显示 */
   hidden?: boolean;
+  /** 新视频自动上架时标题是从 B 站标题拆的（scripts/video-title.mjs）；改过标题以后删掉 */
+  autoTitle?: boolean;
 }
 
 export interface Series {

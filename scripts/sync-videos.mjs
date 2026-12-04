@@ -7,7 +7,9 @@
  *     空间接口被风控拦下时（HTTP 412 / -352），改用 B 站搜索 UP 主名字，再按空间 ID 过滤
  *  2. 已存在的视频：只更新 views / likes / duration 等统计数据（发布时间 pubdate 没有的补上），人工精修的
  *     title / subtitle / episode / series 保持不变
- *  3. 新视频：追加到列表并标记 hidden: true（不会显示在网站上），
+ *  3. 新视频：是“从0开始的C++算法课”或“从0开始的AI原理课”的一期（标题里有系列名和期号）的，直接上网站，
+ *     标题从 B 站标题里拆（scripts/video-title.mjs，作者 2026-12-04 定的），带 autoTitle: true，改过标题以后删掉它；
+ *     别的（宣传片、别的视频、以后的新系列）追加到列表并标记 hidden: true（不会显示在网站上），
  *     待你在 videos.json 中补全系列与标题、去掉 hidden 后才会上线
  *  4. 自动下载新视频封面到 public/covers/
  *  5. 同步粉丝数
@@ -17,6 +19,7 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile, access, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { classifyNewVideo } from "./video-title.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -250,6 +253,8 @@ async function main() {
   let updated = 0;
   let added = 0;
   const addedList = [];
+  const publishedList = [];
+  const newEntries = [];
 
   for (const item of list) {
     const bvid = item.bvid;
@@ -273,24 +278,27 @@ async function main() {
 
     const isNew = !old;
     if (isNew) {
+      // 系列的一期：直接上网站（标题从 B 站标题拆）；别的先藏着
+      const auto = classifyNewVideo(fullTitle);
       const entry = {
         bvid,
-        series: "__pending__",
-        episode: "待归类",
-        title: fullTitle,
-        subtitle: "",
+        series: auto?.series ?? "__pending__",
+        episode: auto?.episode ?? "待归类",
+        title: auto?.title ?? fullTitle,
+        subtitle: auto?.subtitle ?? "",
         duration,
         ...(pubdate ? { pubdate } : {}),
         views,
         likes,
         cover: `covers/${bvid}.jpg`,
         fullTitle,
-        hidden: true,
+        ...(auto ? { autoTitle: true } : { hidden: true }),
       };
-      data.videos.push(entry);
+      newEntries.push(entry);
       existing.set(bvid, entry);
       added += 1;
-      addedList.push(fullTitle);
+      if (auto) publishedList.push(`${auto.episode} ${auto.title}（${auto.subtitle}）`);
+      else addedList.push(fullTitle);
     } else {
       if (old.views !== views || old.likes !== likes || old.duration !== duration) {
         old.views = views;
@@ -319,6 +327,10 @@ async function main() {
     }
   }
 
+  // 新视频按发布时间从早到晚加在最后（B 站的列表是新的在前），同一个系列里期号就是按顺序的
+  newEntries.sort((a, b) => (a.pubdate ?? "").localeCompare(b.pubdate ?? ""));
+  data.videos.push(...newEntries);
+
   // 同步粉丝数
   const fans = await fetchFans();
   if (fans) {
@@ -332,9 +344,22 @@ async function main() {
   console.log("\n完成：");
   console.log(`  更新统计数据：${updated} 个`);
   console.log(`  新增视频：${added} 个`);
+  if (publishedList.length) {
+    console.log("  新视频已上网站（标题从 B 站标题拆的；要改就改 videos.json 里的 title、subtitle，再删掉 autoTitle）：");
+    for (const t of publishedList) console.log(`    - ${t}`);
+  }
   if (addedList.length) {
-    console.log("  新视频已标记 hidden，不会显示在网站上。请在 videos.json 中补全后上线：");
+    console.log("  这些新视频不是哪个系列的一期，标了 hidden，不会显示在网站上。请在 videos.json 中补全后上线：");
     for (const t of addedList) console.log(`    - ${t}`);
+  }
+  // 在 GitHub Actions 里跑的时候，把结果写进这次运行的摘要页
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const lines = [
+      `更新统计数据：${updated} 个；新视频：${added} 个`,
+      ...publishedList.map((t) => `- 已上网站（标题自动拆的）：${t}`),
+      ...addedList.map((t) => `- 没上网站（不是哪个系列的一期）：${t}`),
+    ];
+    await writeFile(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`, { flag: "a" });
   }
 }
 
