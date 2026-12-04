@@ -65,6 +65,10 @@ assert.ok(rootOf(home).includes("讲清楚"), "首页的预渲染正文里要有
 // 404 不预渲染：任何不存在的地址都用它，地址不一样，浏览器里照旧现画
 assert.match(await read("404.html"), /<div id="root"><\/div>/);
 
+// 网站图标（2026-12-04 换成作者的头像）：页面引用的几个文件都要在；原来字母 L 的 favicon.svg 删了，不能再引用（浏览器会优先用 SVG）
+for (const icon of ["favicon-32.png", "favicon-192.png", "apple-touch-icon.png", "favicon.ico"]) await access(path.join(dist, icon));
+assert.doesNotMatch(home, /favicon\.svg/, "不该再引用字母 L 的 favicon.svg");
+
 // Search Console 的验证（2026-12-04）：首页要一直带着，删了就失去验证
 assert.match(home, /<meta name="google-site-verification" content="S9CVI-07Ch_arXzr4y_S6bdvUQfsONjME3hthmuTGxA" \/>/, "首页要有 Google Search Console 的验证标记");
 
