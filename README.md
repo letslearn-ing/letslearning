@@ -16,7 +16,7 @@ LetsLearning 的视频与文章聚合站，线上地址：<https://letslearn.ing
 - 每一期视频自己的页面 `/videos/BV号/`：介绍（`src/content/video-intros.md`）、点了才加载的播放器、上一期下一期、VideoObject 和面包屑结构化数据；视频页的卡片链到它，直接点照旧弹出播放器
 - 预渲染：首页、视频页、每一期的页面、Skill 页的正文在构建时写进 HTML，打开就看得到，不运行 JavaScript 的爬虫（多数 AI 爬虫）也读得到；浏览器读好内容后接管（hydrate），不重画
 - GitHub Pages 自动构建与发布
-- B 站视频数据/封面同步（空间接口被风控时自动改用 B 站搜索）和不蒜子访问统计
+- B 站视频数据/封面同步（空间接口被风控时自动改用 B 站搜索；每周一由 `.github/workflows/sync-videos.yml` 自动跑一次，有变化就提交回 main 并重新发布）和不蒜子访问统计
 - 基于 Giscus + GitHub Discussions 的无服务器评论区
 
 ## 技术栈
