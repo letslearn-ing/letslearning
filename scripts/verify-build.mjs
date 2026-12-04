@@ -65,6 +65,9 @@ assert.ok(rootOf(home).includes("讲清楚"), "首页的预渲染正文里要有
 // 404 不预渲染：任何不存在的地址都用它，地址不一样，浏览器里照旧现画
 assert.match(await read("404.html"), /<div id="root"><\/div>/);
 
+// Search Console 的验证（2026-12-04）：首页要一直带着，删了就失去验证
+assert.match(home, /<meta name="google-site-verification" content="S9CVI-07Ch_arXzr4y_S6bdvUQfsONjME3hthmuTGxA" \/>/, "首页要有 Google Search Console 的验证标记");
+
 // 首页标题里有会被搜的词（作者 2026-12-04 要的；只写在标题和简介里，页面上不藏字）
 assert.match(home, /<title>LetsLearning · 从0开始的 C\+\+ 算法课、AI 原理课<\/title>/);
 assert.match(home, /"@type":"Organization"/, "首页的结构化数据要说明 LetsLearning 是谁");
